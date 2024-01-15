@@ -1,0 +1,68 @@
+---
+app-template:
+  global:
+    fullnameOverride: "sonarr"
+
+  controllers:
+    main:
+      strategy: Recreate
+      containers:
+        main:
+          image:
+            repository: lscr.io/linuxserver/sonarr
+            tag: latest
+          env:
+            TZ: "America/Los_Angeles"
+            PUID: "1000"
+            PGID: "1000"
+
+  service:
+    main:
+      ports:
+        http:
+          port: 8989
+
+  ingress:
+    main:
+      enabled: true
+      annotations:
+        cert-manager.io/cluster-issuer: letsencrypt-prod
+        gethomepage.dev/enabled: "true"
+        gethomepage.dev/name: Sonarr
+        gethomepage.dev/description: TV Show Library Manager
+        gethomepage.dev/group: Media
+        gethomepage.dev/icon: sonarr.png
+        gethomepage.dev/pod-selector: ""
+      hosts:
+        - host: &host sonarr.mdeleon.dev
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                name: main
+                port: http
+      tls:
+        - secretName: sonarr-tls-cert
+          hosts:
+            - *host
+
+  persistence:
+    config:
+      enabled: true
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      size: 1Gi
+      retain: true
+      globalMounts:
+        - path: /config
+
+    # media:
+    #   existingClaim: nas-media
+    #   globalMounts:
+    #     - path: /tv
+
+    media-downloads:
+      enabled: true
+      existingClaim: media-downloads
+      globalMounts:
+        - path: /downloads
