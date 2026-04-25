@@ -1,6 +1,6 @@
 ---
 apiVersion: v2
-name: stirling-image
+name: snapotter
 version: 1.0.0
 dependencies:
   - name: app-template
