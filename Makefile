@@ -38,7 +38,11 @@ apply-root:
 # kubectl context that does not start with "k3d-".
 # Show how far back, and how recent, each backup can restore (read-only, needs kubectl).
 backup-status:
-	python3 scripts/backup-status.py
+	$(PYTHON) scripts/backup-status.py
+# Take a database base backup to R2 now and wait for it. Usage: make db-backup APP=<app>
+db-backup:
+	@test -n "$(APP)" || { echo "Usage: make db-backup APP=<app>"; exit 1; }
+	$(PYTHON) scripts/db-backup.py $(APP)
 # Fail when a database backup could overlap Velero's Longhorn CSI snapshots.
 check-backups:
 	$(PYTHON) scripts/check-backup-windows.py

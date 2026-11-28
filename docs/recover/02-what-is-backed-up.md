@@ -61,7 +61,7 @@ Read the first table like this:
 
 | You see | It means | What to do |
 |---|---|---|
-| `-` under `EARLIEST` | No base backup has finished, so nothing can be restored, even though WAL is archived | Wait for the scheduled backup, or apply a `Backup` resource (`method: plugin`, `pluginConfiguration.name: barman-cloud.cloudnative-pg.io`) in the app's namespace |
+| `-` under `EARLIEST` | No base backup has finished, so nothing can be restored, even though WAL is archived | Wait for the scheduled backup, or take one now with `make db-backup APP=<app>` |
 | `NEWEST` older than the app's usual write rhythm | The archive has stalled | Check `kubectl get cluster <app>-database -n <app>` for `ContinuousArchiving` and the logs of the database pod |
 | `EARLIEST` newer than you expected | Old base backups were pruned by `backup.r2.retention`, or the database is new | Nothing, unless you need an older point. Then raise the retention and check the R2 budget in `AGENTS.md` |
 
