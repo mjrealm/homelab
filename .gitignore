@@ -16,3 +16,6 @@ website/build
 website/.docusaurus
 .test
 __pycache__/
+
+# Exports and archives (a Pocket ID export once got committed by mistake)
+*.zip
