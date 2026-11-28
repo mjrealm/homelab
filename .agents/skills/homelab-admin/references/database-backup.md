@@ -35,7 +35,7 @@ Redis and other caches are not backed up.
 - Default: a weekly base backup (Sunday) with `retention: 3d`. Use daily or a longer retention only for a small database whose data matters, and say why in the PR.
 - Base backups are full copies. Barman keeps the newest base backup older than the retention window, so a database holds about `base size × (retention ÷ interval + 2)` copies at worst, plus WAL.
 - Schedule rules, checked by `make check-backups`: every database base backup starts at least 60 minutes from every Velero run and 60 minutes from every other database backup, between 01:00 and 05:00 UTC. The six-field cron is `seconds minutes hours day month weekday` in UTC. Pick a free hour from the output of `make check-backups`.
-- Run `make check-backups` through the project's `.venv` (`.venv/bin/python scripts/check-backup-windows.py`) if `make` picks the wrong Python. It must end with `ok:`.
+- Run `make check-backups`. It uses the project's `.venv` (PyYAML), so run `make deps` first if it prints `No module named 'yaml'`. It must end with `ok:`.
 
 ## R2 budget check (every PR that adds or changes R2 usage)
 

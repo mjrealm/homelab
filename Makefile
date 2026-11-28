@@ -2,6 +2,8 @@
 .EXPORT_ALL_VARIABLES:
 
 VENV := $(CURDIR)/.venv
+# The scripts import PyYAML, so run them with the project's Python, not the system one.
+PYTHON := $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python3)
 PATH := $(VENV)/bin:$(PATH)
 
 default: metal bootstrap
@@ -17,12 +19,12 @@ infisicalsecret:
 	ansible-playbook scripts/infisicalsecret/playbook.yml $(ARGS)
 # New Infisical: create the admin, projects and identities through its API.
 infisical-setup:
-	python3 scripts/infisical-admin.py setup $(ARGS)
+	$(PYTHON) scripts/infisical-admin.py setup $(ARGS)
 # After a rebuild: restore (stage 1), fix the CA, then add the stacks.
 recover:
 	make -C k8s recover
 recover-ca:
-	python3 scripts/infisical-admin.py fix-ca $(ARGS)
+	$(PYTHON) scripts/infisical-admin.py fix-ca $(ARGS)
 # make recover-stage STAGE=platform   or   STAGE=all
 STAGE_ARGS_platform = -e '{"root_stacks":["system","platform"]}'
 STAGE_ARGS_all =
@@ -36,7 +38,7 @@ apply-root:
 # kubectl context that does not start with "k3d-".
 # Fail when a database backup could overlap Velero's Longhorn CSI snapshots.
 check-backups:
-	python3 scripts/check-backup-windows.py
+	$(PYTHON) scripts/check-backup-windows.py
 test-up:
 	test/cluster.sh up
 test-down:

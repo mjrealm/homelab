@@ -99,8 +99,10 @@ every backup time. CI runs it on each push.
 - **Expect:** the last line starts with `ok:`.
 - **If it prints `FAIL:`:** it names the two backups that are too close. Move one in
   its `values.yaml`. See [Backup schedule](../recover/03-backup-schedule.md).
-- **If it prints `ModuleNotFoundError: No module named 'yaml'`:** your `make` used
-  the wrong Python. Run `.venv/bin/python scripts/check-backup-windows.py`.
+- **It needs the project's Python environment** (`.venv`, with PyYAML), which `make deps`
+  creates. The Makefile uses it automatically.
+- **If it prints `ModuleNotFoundError: No module named 'yaml'`:** the environment is
+  missing or out of date. Run `make deps`, then run the command again.
 
 ## Build a new cluster
 
