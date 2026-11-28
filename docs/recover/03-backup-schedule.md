@@ -43,6 +43,9 @@ database backups run in UTC and never move.
 | Docuseal database | `backup.r2.schedule` in `k8s/apps/docuseal/values.yaml` | | 02:00 | 02:00 |
 | Docuseal (business) database | `backup.r2.schedule` in `k8s/apps/docuseal-mc/values.yaml` | | 02:00 | 02:00 |
 | MCP Hub database (Sundays only) | `backup.r2.schedule` in `k8s/ai/mcphub/values.yaml` | | 02:00 | 02:00 |
+| Outline database | `backup.r2.schedule` in `k8s/apps/outline/values.yaml` | | 02:00 | 02:00 |
+| Mealie database | `backup.r2.schedule` in `k8s/apps/mealie/values.yaml` | | 02:00 | 02:00 |
+| Paperless-ngx database | `backup.r2.schedule` in `k8s/apps/paperless-ngx/values.yaml` | | 02:00 | 02:00 |
 
 The files are the source of truth. To print the current times and check the rule,
 run this in the Terminal, from the repo root:
