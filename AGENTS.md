@@ -66,6 +66,7 @@ make recover           # NEW rebuilt clusters only: restore Infisical from its b
 make recover-ca        # after make recover: point the stack identities at the new cluster's CA
 make recover-stage STAGE=platform|all  # after the volumes are restored: add the platform stack, then every stack
 make check-backups   # fail when a database backup could overlap Velero's Longhorn CSI snapshots (also runs in CI)
+make check-pvcs       # fail when a chart change renames or replaces a volume; needs helm (also runs in CI; ARGS="--base <ref>")
 make db-backup APP=<app>  # take a database base backup to R2 now and wait for it (changes the cluster outside Git: only when the user asks)
 make kubeconfig        # fetch kubeconfig from the control plane and merge it into ~/.kube/config
 make metal             # provision nodes with Ansible (checks SSH access first)
@@ -99,6 +100,7 @@ Secrets live in **Infisical**, not in Git. The Infisical operator syncs them int
 - Prefer the app's official Helm chart. Otherwise use the [bjw-s app-template](https://bjw-s-labs.github.io/helm-charts/docs/app-template/) chart (currently `5.3.0` across the repo).
 - Pin image tags and expose them in `values.yaml` so Renovate can update them. Never use `:latest`.
 - Use persistent volumes for app data, not temporary storage.
+- Never change a volume's name by accident. Argo CD prunes any PVC that is no longer rendered, and the storage classes delete the volume with it. With the bjw-s app-template, removing one of two `persistence` entries (for example the old Postgres volume) renames the other one, so the app gets an empty volume and loses its data. Pin the surviving volume with `suffix: <old identifier>` (or `existingClaim`), and run `make check-pvcs` before opening the PR: it compares the PVC names on `main` and on your branch.
 - Expose apps with an Ingress (`ingressClassName: traefik`). Use a LoadBalancer only when an Ingress can't work, and call it out in the PR. Never use NodePort.
 - Define each hostname once with a YAML anchor (`&app` / `*app`) and reference it in the TLS hosts list. Keep the ingress in `values.yaml`.
 
@@ -149,10 +151,11 @@ Before opening a PR:
 ```bash
 yamllint -c .yamllint.yaml <changed files>
 helm dependency build k8s/<stack>/<app> && helm template k8s/<stack>/<app>
+make check-pvcs   # no volume renamed or replaced (rebase on the latest main first)
 gitleaks git --staged .
 ```
 
-Check that every key the chart reads from a Secret is listed in the PR for the user to add in Infisical.
+Check that every key the chart reads from a Secret is listed in the PR for the user to add in Infisical. If `make check-pvcs` reports a volume only as removed, say in the PR that its data is deleted when it merges.
 
 ## Clean up
 

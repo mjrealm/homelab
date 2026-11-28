@@ -40,6 +40,7 @@ come from it. Do not run `ansible-playbook` directly.
 | Check backups don't overlap | `make check-backups` | No |
 | See how recent each restore can be | `make backup-status` | No |
 | Take a database backup now | `make db-backup APP=<app>` | Adds a one-off backup object, outside Git |
+| Check a change does not rename or delete a volume | `make check-pvcs` | No |
 | Build the nodes and k3s | `make metal` | Yes (nodes) |
 | Install everything on a new cluster | `make bootstrap` | Yes (new cluster only) |
 | Repair or re-apply part of a live cluster | `make upgrade TAGS=<tag>` | Yes |
@@ -115,6 +116,32 @@ it. It only reads from the cluster, so it needs `kubectl` pointed at `k3s-ansibl
 - **Expect:** two tables. A `-` under `EARLIEST` means that database has no base
   backup yet. Details and what each column means:
   [What is backed up](../recover/02-what-is-backed-up.md).
+
+### `make check-pvcs`
+
+Renders every chart you changed on `main` and on your branch, and fails when an app
+loses a volume and gains another. That is the sign of a rename: Argo CD would create an
+empty volume and delete the old one with its data. CI runs it on every pull request.
+It needs `helm` (installed by `make deps`) and the project's Python environment. It only
+reads Git and renders charts, so it never touches the cluster.
+
+Run it in the Terminal from the repo root, after rebasing your branch on the latest
+`main`. To compare against another commit, add `ARGS="--base <ref>"`.
+
+```bash
+make check-pvcs
+```
+
+- **Expect:** `ok: no volume is renamed or replaced`, or `ok: no chart under k8s/ changed`.
+  A line `note ... volume(s) removed: ...` means that volume's data is deleted when the
+  change merges. Check that is what you intend, and say so in the pull request.
+- **If it prints `FAIL`:** it names the volumes that disappear and the ones that appear.
+  Keep the old name: for an app-template chart add `suffix: <old identifier>` (or
+  `existingClaim: <old name>`) to the volume that stays, then run it again.
+- **If the change is really intended:** add a line `<app>/<pvc-name>` with a comment saying
+  why to `scripts/check-pvcs.allow`.
+- **If it fails on an app you did not change:** your branch is behind `main`. Rebase it and
+  run the command again.
 
 ### `make db-backup APP=<app>`
 
