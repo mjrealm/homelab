@@ -58,7 +58,7 @@ WAL file that reached R2. `make backup-status` prints both for every database, u
 (the Barman plugin keeps them there, not on the Cluster):
 
 ```bash
-kubectl get objectstore <app>-r2 -n <app> -o "jsonpath=first={.status.serverRecoveryWindow['<app>-database'].firstRecoverabilityPoint}{\"\\n\"}last={.status.serverRecoveryWindow['<app>-database'].lastSuccessfulBackupTime}{\"\\n\"}"
+kubectl get objectstore <app>-r2 -n <app> -o "jsonpath=first={.status.serverRecoveryWindow['<app>-database'].firstRecoverabilityPoint}{\"\n\"}last={.status.serverRecoveryWindow['<app>-database'].lastSuccessfulBackupTime}{\"\n\"}"
 ```
 
 The window is as long as the app's `backup.r2.retention` in its `values.yaml`.
