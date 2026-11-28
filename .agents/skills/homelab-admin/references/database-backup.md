@@ -14,6 +14,7 @@ Redis and other caches are not backed up.
 
 1. Create `templates/postgres.yaml` with three resources, named after the app:
    - `Cluster` `<app>-database`, with `plugins: [{name: barman-cloud.cloudnative-pg.io, isWALArchiver: true, parameters: {barmanObjectName: <app>-r2, serverName: <app>-database}}]`.
+   - The Cluster's image comes from `values.yaml`: `imageName: {{ .Values.database.image.repository }}:{{ .Values.database.image.tag }}`, with a `database:` block (`image.repository: ghcr.io/cloudnative-pg/postgresql`, `image.tag` pinned to a minor such as `18.7-standard-trixie`; copy the tag from another app). Never a floating tag like `18-standard-trixie`.
    - `ObjectStore` `<app>-r2`, with `destinationPath: s3://{{ .Values.backup.r2.bucket }}/<app>`, the R2 `endpointURL`, credentials from the `<app>-secrets` Secret (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`), gzip compression, and the three R2 environment variables (`AWS_DEFAULT_REGION=auto`, and the two checksum settings set to `when_required`) under `instanceSidecarConfiguration`. R2 has no regions and rejects the newer default S3 checksums.
    - `ScheduledBackup` `<app>-daily` with `method: plugin` and `backupOwnerReference: self`.
 2. Add the `backup.r2` block to `values.yaml` at the top level (outside the dependency key):

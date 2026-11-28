@@ -11,4 +11,4 @@ spec:
     initdb:
       database: airtrail
       owner: app
-  imageName: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
+  imageName: {{ .Values.database.image.repository }}:{{ .Values.database.image.tag }}

@@ -98,3 +98,10 @@ app-template:
         main:
           main:
             - path: /app/data
+
+# PostgreSQL for this app (CloudNativePG). The version is pinned on purpose: it changes only
+# when you merge the Renovate pull request for this image (or edit the tag by hand).
+database:
+  image:
+    repository: ghcr.io/cloudnative-pg/postgresql
+    tag: 18.7-standard-trixie

@@ -89,7 +89,7 @@ metadata:
   name: <app>-restore
 spec:
   instances: 1
-  imageName: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
+  imageName: <image>
   storage:
     size: 10Gi
   bootstrap:
