@@ -65,7 +65,7 @@ make backup-status
 
 Expect the cluster `Ready`. In the `make backup-status` table, the app's database has times under `EARLIEST` and `NEWEST` once the first base backup has finished. A `-` under `EARLIEST` means no base backup has completed yet, so nothing can be restored. The Barman plugin keeps the recovery window on the `ObjectStore` (`.status.serverRecoveryWindow`), not on the Cluster, so `firstRecoverabilityPoint` on the Cluster is always empty.
 
-To take one now, apply a `Backup` resource (`method: plugin`, `pluginConfiguration.name: barman-cloud.cloudnative-pg.io`) in the app's namespace. This changes the cluster outside Git, so do it only when the user asks. It's a one-off object that Argo CD doesn't manage. Don't commit it. A base backup runs while Postgres stays up.
+To take one now, run `make db-backup APP=<app>` (it creates a one-off `Backup` resource and waits for it). This changes the cluster outside Git, so do it only when the user asks. The object is not managed by Argo CD, so don't commit it. A base backup runs while Postgres stays up.
 
 ## Migrate a plain Postgres to CNPG
 

@@ -39,6 +39,7 @@ come from it. Do not run `ansible-playbook` directly.
 | Add a secret for an app | `make infisicalsecret` | No |
 | Check backups don't overlap | `make check-backups` | No |
 | See how recent each restore can be | `make backup-status` | No |
+| Take a database backup now | `make db-backup APP=<app>` | Adds a one-off backup object, outside Git |
 | Build the nodes and k3s | `make metal` | Yes (nodes) |
 | Install everything on a new cluster | `make bootstrap` | Yes (new cluster only) |
 | Repair or re-apply part of a live cluster | `make upgrade TAGS=<tag>` | Yes |
@@ -114,6 +115,31 @@ it. It only reads from the cluster, so it needs `kubectl` pointed at `k3s-ansibl
 - **Expect:** two tables. A `-` under `EARLIEST` means that database has no base
   backup yet. Details and what each column means:
   [What is backed up](../recover/02-what-is-backed-up.md).
+
+### `make db-backup APP=<app>`
+
+Takes a database base backup to R2 now and waits for it. `<app>` is the app's name,
+the same as its namespace and its folder under `k8s/`, for example `hindsight`. It
+only works for an app whose database runs on CloudNativePG with an R2 backup. Use it
+right after adding a backup, before an upgrade or a risky change, or when
+`make backup-status` shows `-` under `EARLIEST`. It needs `kubectl` pointed at
+`k3s-ansible`. Git does not change: it creates a one-off backup object in the app's
+namespace that Argo CD does not manage.
+
+```bash
+make db-backup APP=hindsight
+```
+
+- **Expect:** `Created <app>-manual-<date>-<time>`, then `started`, then
+  `Done. Backup ... finished at ...`. A small database takes under a minute. Then run
+  `make backup-status`: the database shows a time under `LAST BASE BACKUP`.
+- **If it prints `no CloudNativePG database`:** the app name is wrong, or its
+  database is not on CloudNativePG yet.
+- **If it prints `has no R2 backup`:** that app's database is not backed up to R2, so
+  there is nothing to take.
+- **If it prints `failed:` or `still ... after 15 minutes`:** it prints the reason or
+  the command to read it. A common cause is missing R2 keys. See
+  [Fix Infisical authentication errors](04-infisical-auth-errors.md).
 
 ## Build a new cluster
 

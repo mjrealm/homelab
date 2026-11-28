@@ -66,6 +66,7 @@ make recover           # NEW rebuilt clusters only: restore Infisical from its b
 make recover-ca        # after make recover: point the stack identities at the new cluster's CA
 make recover-stage STAGE=platform|all  # after the volumes are restored: add the platform stack, then every stack
 make check-backups   # fail when a database backup could overlap Velero's Longhorn CSI snapshots (also runs in CI)
+make db-backup APP=<app>  # take a database base backup to R2 now and wait for it (changes the cluster outside Git: only when the user asks)
 make kubeconfig        # fetch kubeconfig from the control plane and merge it into ~/.kube/config
 make metal             # provision nodes with Ansible (checks SSH access first)
 make bootstrap         # NEW clusters only: refuses on a live cluster (cert-manager, longhorn, Infisical stack, Argo CD, ...)
