@@ -65,6 +65,10 @@ app-template:
   persistence:
     data:
       enabled: true
+      # Keep the volume's existing name (pocket-id-data). With a single volume left,
+      # app-template would otherwise rename it to `pocket-id`, and Argo CD would prune
+      # the old volume with all its data.
+      suffix: data
       type: persistentVolumeClaim
       accessMode: ReadWriteOnce
       size: 10Gi
