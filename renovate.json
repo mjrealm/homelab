@@ -34,6 +34,22 @@
       "matchUpdateTypes": ["minor"],
       "matchPackageNames": ["!/.*paperless-ngx/", "!/.*pocket-id/", "!/.*oauth2-proxy/", "!/.*argo-cd/", "!/.*adguardhome/", "!/.*mealie/", "!/.*outline/", "!/.*meilisearch/", "!/.*gotenberg/"],
       "automerge": true
+    },
+    {
+      "description": "CloudNativePG PostgreSQL images: one pinned minor version per app, updated by hand. PostgreSQL ships minor releases (mostly security fixes) in February, May, August and November, so the pull request is created once a quarter, in the week after. For an urgent security release, create it from the Dependency Dashboard.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-(?<compatibility>standard-trixie)$",
+      "groupName": "CloudNativePG PostgreSQL",
+      "automerge": false,
+      "schedule": ["* 0-4 15-21 2,5,8,11 *"]
+    },
+    {
+      "description": "A PostgreSQL major version is a planned migration, not a tag bump",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }
