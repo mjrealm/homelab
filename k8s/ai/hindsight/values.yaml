@@ -3,11 +3,8 @@ hindsight:
   # API keys and model names come from the Infisical `hindsight` folder (envFrom).
   existingSecret: hindsight-secrets
   # Kubernetes expands $(POSTGRES_PASSWORD) from existingSecret.
-  databaseUrl: postgresql://hindsight:$(POSTGRES_PASSWORD)@hindsight-postgresql:5432/hindsight
+  databaseUrl: postgresql://app:$(POSTGRES_PASSWORD)@hindsight-database-rw:5432/hindsight
   api:
-    # Stopped while the new database imports from the old one. Set back to 1 in the
-    # cut-over PR.
-    replicaCount: 0
     image:
       # Slim image: no local models, embeddings and reranking come from LiteLLM
       tag: "1.0.0-slim"
@@ -20,7 +17,6 @@ hindsight:
       HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL: http://litellm.litellm.svc:4000/v1
       HINDSIGHT_API_LLM_BASE_URL: http://litellm.litellm.svc:4000/v1
   controlPlane:
-    replicaCount: 0
     image:
       tag: "1.0.0"
   postgresql:
@@ -51,3 +47,12 @@ hindsight:
       - secretName: hindsight-tls-cert
         hosts:
           - *hindsight
+
+# Database backups to Cloudflare R2 (CloudNativePG Barman plugin). The access key and
+# secret are in Infisical, in this app's folder: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
+backup:
+  r2:
+    bucket: homelab-db-backups
+    endpointURL: https://683d43af18913fe58dc1c66b52e4a027.r2.cloudflarestorage.com
+    retention: 3d
+    schedule: "0 0 7 * * 0"  # UTC, Sundays, outside the Velero window. Run: make check-backups

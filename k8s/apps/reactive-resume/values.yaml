@@ -2,9 +2,6 @@
 app-template:
   controllers:
     main:
-      # Stopped while the new database imports from the old one. Set back to 1 in the
-      # cut-over PR.
-      replicas: 0
       strategy: Recreate
       annotations:
         secrets.infisical.com/auto-reload: "true"
@@ -41,11 +38,12 @@ app-template:
                 secretKeyRef:
                   name: reactive-resume-secrets
                   key: ENCRYPTION_SECRET
+            # CloudNativePG creates this Secret; `uri` is the full connection string.
             DATABASE_URL:
               valueFrom:
                 secretKeyRef:
-                  name: reactive-resume-secrets
-                  key: DATABASE_URL
+                  name: reactive-resume-database-app
+                  key: uri
             OAUTH_CLIENT_ID:
               valueFrom:
                 secretKeyRef:
@@ -56,25 +54,6 @@ app-template:
                 secretKeyRef:
                   name: reactive-resume-secrets
                   key: OAUTH_CLIENT_SECRET
-    postgres:
-      strategy: Recreate
-      annotations:
-        secrets.infisical.com/auto-reload: "true"
-      containers:
-        postgres:
-          nameOverride: postgres
-          image:
-            repository: postgres
-            tag: "18"
-          env:
-            POSTGRES_DB: "postgres"
-            POSTGRES_USER: "postgres"
-            PGDATA: "/var/lib/postgresql/data/pg_data"
-            POSTGRES_PASSWORD:
-              valueFrom:
-                secretKeyRef:
-                  name: reactive-resume-secrets
-                  key: POSTGRES_PASSWORD
 
   service:
     main:
@@ -82,11 +61,6 @@ app-template:
       ports:
         http:
           port: 3000
-    postgres:
-      controller: postgres
-      ports:
-        tcp:
-          port: 5432
 
   ingress:
     main:
@@ -124,12 +98,3 @@ app-template:
         main:
           main:
             - path: /app/data
-    postgres:
-      enabled: true
-      type: persistentVolumeClaim
-      accessMode: ReadWriteOnce
-      size: 5Gi
-      advancedMounts:
-        postgres:
-          postgres:
-            - path: /var/lib/postgresql/data
