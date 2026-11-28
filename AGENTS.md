@@ -166,6 +166,7 @@ rm -rf k8s/<stack>/<app>/charts k8s/<stack>/<app>/Chart.lock   # created by `hel
 ## Git and pull requests
 
 - Never commit to `main`. Always work on a branch created from the latest `main`.
+- Stage files by name (`git add <file> <file>`), never `git add -A` or `git add .`. Run `git status` before every commit and check for untracked files: exports, dumps and archives in the repo root can contain secrets, and the repo is public. Save any export or dump outside the repo.
 - Before every commit and push, check whether the current branch's PR was already merged:
 
   ```bash
