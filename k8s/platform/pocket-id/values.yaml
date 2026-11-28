@@ -2,6 +2,9 @@
 app-template:
   controllers:
     pocket-id:
+      # Stopped while the new database imports from the old one. Set back to 1 in the
+      # cut-over PR.
+      replicas: 0
       strategy: Recreate
       annotations:
         secrets.infisical.com/auto-reload: "true"
@@ -126,3 +129,12 @@ app-template:
         - secretName: pocket-id-tls-cert
           hosts:
             - pocket.mdeleon.dev
+
+# Database backups to Cloudflare R2 (CloudNativePG Barman plugin). The access key and
+# secret are in Infisical, in this app's folder: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
+backup:
+  r2:
+    bucket: homelab-db-backups
+    endpointURL: https://683d43af18913fe58dc1c66b52e4a027.r2.cloudflarestorage.com
+    retention: 14d  # small database (about 15 MB) that every login depends on
+    schedule: "0 0 6 * * *"  # UTC, outside the Velero window. Run: make check-backups
