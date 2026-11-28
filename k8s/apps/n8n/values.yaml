@@ -39,25 +39,6 @@ app-template:
                   key: password
             N8N_HOST: n8n.mdeleon.dev
             WEBHOOK_URL: https://n8n.mdeleon.dev/
-    postgres:
-      strategy: Recreate
-      annotations:
-        secrets.infisical.com/auto-reload: "true"
-      containers:
-        postgres:
-          nameOverride: postgres
-          image:
-            repository: postgres
-            tag: "16.15"
-          env:
-            PGDATA: "/var/lib/postgresql/data/pg_data"
-            POSTGRES_DB: "n8n"
-            POSTGRES_USER: n8n
-            POSTGRES_PASSWORD:
-              valueFrom:
-                secretKeyRef:
-                  name: n8n-secrets
-                  key: POSTGRES_PASSWORD
 
   service:
     n8n:
@@ -65,11 +46,6 @@ app-template:
       ports:
         http:
           port: 5678
-    postgres:
-      controller: postgres
-      ports:
-        http:
-          port: 5432
 
   ingress:
     main:
@@ -105,12 +81,3 @@ app-template:
         n8n:
           n8n:
             - path: /home/node/.n8n
-    pg-data:
-      enabled: true
-      type: persistentVolumeClaim
-      accessMode: ReadWriteOnce
-      size: 5Gi
-      advancedMounts:
-        postgres:
-          postgres:
-            - path: /var/lib/postgresql/data

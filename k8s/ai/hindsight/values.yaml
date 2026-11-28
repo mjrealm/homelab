@@ -19,13 +19,10 @@ hindsight:
   controlPlane:
     image:
       tag: "1.0.0"
+  # The database is the CloudNativePG cluster hindsight-database (templates/postgres.yaml),
+  # not the chart's bundled Postgres.
   postgresql:
-    image:
-      repository: pgvector/pgvector
-      tag: "pg18-trixie"
-    persistence:
-      enabled: true
-      size: 8Gi
+    enabled: false
   ingress:
     enabled: true
     className: traefik
