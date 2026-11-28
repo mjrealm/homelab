@@ -16,6 +16,7 @@ from start to finish, with its commands on the page. Pick what you are doing.
 | Change a cluster that is running | [Which playbook do I run?](operate/01-overview.md) |
 | Add an app's secrets | [Add an app's secrets](operate/03-add-app-secrets.md) |
 | Fix an Infisical authentication error | [Fix Infisical authentication errors](operate/04-infisical-auth-errors.md) |
+| Find a `make` command and what it does | [Make commands cheatsheet](operate/06-make-commands.md) |
 
 ## How the pages are organised
 
