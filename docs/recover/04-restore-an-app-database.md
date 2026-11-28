@@ -4,10 +4,10 @@ This page describes how an app's database is restored from its R2 backup to a ch
 moment, and the steps to do it. Use it when an app's data is wrong but the cluster
 still works: a bad migration, a dropped table, records removed by mistake.
 
-Do not use it when the cluster is gone. For that, use
-[Recover the cluster](01-recover-the-cluster.md). Replacing a whole database from a
-volume copy is step 6 of that guide; that copy is only as new as the last Velero
-backup.
+It is also step 8 of [Recover the cluster](01-recover-the-cluster.md): after a
+rebuild, the same method replaces a database's volume copy with its newer R2 copy.
+See "Replace a whole database". If the cluster itself is gone, start with that guide,
+not this page.
 
 ## Design
 
@@ -171,3 +171,35 @@ left, `<app>-database`. The temporary cluster's volume is deleted with it.
 
 Never delete `<app>-database`. Argo CD owns it, and deleting it removes the live
 data.
+
+## Replace a whole database
+
+Use this after a rebuild, or when the whole database is wrong, not just some tables.
+It uses the same temporary cluster, and replaces the live database's contents with
+the restored ones.
+
+1. Create the temporary cluster as in step 1 of the procedure, but **leave out the
+   `recoveryTarget` lines**. It then restores to the end of the archive, the newest
+   state in R2. To restore to a time instead, keep the lines, and use the time just
+   before the damage.
+2. Wait for it, and check it, as in steps 2 and 3.
+3. Make sure nothing is writing to the app. After a rebuild this means nobody is
+   using it yet. Otherwise ask the users to stop.
+4. Dump the whole database from the temporary cluster and load it into the live one:
+
+   ```bash
+   kubectl exec -n <app> <app>-restore-1 -c postgres -- pg_dump -d <app> -Fc > /tmp/<app>.dump
+   ls -l /tmp/<app>.dump
+   kubectl exec -i -n <app> <app>-database-1 -c postgres -- pg_restore -d <app> --clean --if-exists --no-owner < /tmp/<app>.dump
+   rm /tmp/<app>.dump
+   ```
+
+   Expect a dump file larger than zero bytes, and `pg_restore` printing nothing or
+   only notices. An `ERROR:` line means an object was not restored: read it. If it
+   names a table the app needs, stop and do not delete the temporary cluster.
+5. Check the live data as in step 3 of the procedure, against `<app>-database-1`.
+   If the app still shows old data, delete the app's pod (not `<app>-database-1`)
+   so it reconnects: `kubectl get pods -n <app>`, then
+   `kubectl delete pod <app-pod-name> -n <app>`.
+6. Delete the temporary cluster as in step 5 of the procedure.
+
