@@ -43,9 +43,6 @@ app-template:
 
   controllers:
     paperless:
-      # Stopped while the new database imports from the old one. Set back to 1 in the
-      # cut-over PR.
-      replicas: 0
       annotations:
         secrets.infisical.com/auto-reload: "true"
       containers:
@@ -59,8 +56,13 @@ app-template:
             PAPERLESS_CONSUMER_POLLING_INTERVAL: 10
             PAPERLESS_REDIS: redis://paperless-ngx-redis:6379
             PAPERLESS_DBENGINE: postgresql
-            PAPERLESS_DBHOST: paperless-ngx-postgres
-            PAPERLESS_DBUSER: admin
+            PAPERLESS_DBHOST: paperless-ngx-database-rw
+            # CloudNativePG creates this Secret for the database owner.
+            PAPERLESS_DBUSER:
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-ngx-database-app
+                  key: username
             PAPERLESS_TIKA_ENABLED: 1
             PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://paperless-ngx-gotenberg:3000
             PAPERLESS_TIKA_ENDPOINT: http://paperless-ngx-tika:9998
@@ -89,8 +91,8 @@ app-template:
             PAPERLESS_DBPASS:
               valueFrom:
                 secretKeyRef:
-                  name: paperless-ngx-secrets
-                  key: POSTGRES_PASSWORD
+                  name: paperless-ngx-database-app
+                  key: password
             PAPERLESS_ADMIN_USER:
               valueFrom:
                 secretKeyRef:
