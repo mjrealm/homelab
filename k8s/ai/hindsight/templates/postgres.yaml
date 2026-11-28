@@ -1,0 +1,31 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: hindsight-database
+spec:
+  instances: 1
+  storage:
+    size: 5Gi
+  imageName: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
+  bootstrap:
+    initdb:
+      database: hindsight
+      owner: app
+      # One-time copy from the old Postgres Deployment. It runs only when this
+      # cluster is first created; later changes here are ignored.
+      import:
+        type: microservice
+        databases:
+          - hindsight
+        source:
+          externalCluster: old-postgres
+  externalClusters:
+    - name: old-postgres
+      connectionParameters:
+        host: hindsight-postgresql
+        user: hindsight
+        dbname: hindsight
+      password:
+        name: hindsight-secrets
+        key: POSTGRES_PASSWORD

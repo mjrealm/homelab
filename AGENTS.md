@@ -109,6 +109,7 @@ All Cloudflare R2 usage together must stay under **10 GB**, the free tier. That 
 - Any change that adds R2 usage needs a size estimate in the PR description and the new total against the 10 GB budget. This covers a new database backup, a longer retention, a shorter interval, a new Velero schedule or namespace that writes to R2, and a migration to CloudNativePG.
 - Take the current sizes from the R2 dashboard (bucket and folder sizes), not from memory. If the total after the change is above 8 GB, or the sizes are unknown, don't add the usage. Lower the base backup frequency or retention first, and ask the user.
 - Default for a database backup: a weekly base backup (a Sunday, `backup.r2.schedule`) with `retention: 3d`. Use daily base backups or a longer retention only for small databases whose data matters (for example sure), and say so in the PR with the size estimate.
+- A database the owner says is not important runs on CloudNativePG without a backup: no `plugins` section, `ObjectStore` or `ScheduledBackup`, and no R2 keys. Its only copies are Velero's volume snapshots. Do this only when the owner says so, and say so in the PR.
 - Keep `retention` and `schedule` for each database in `backup.r2` of its `values.yaml`, and run `make check-backups` after changing a schedule.
 
 ## Backup docs and diagrams
