@@ -13,7 +13,7 @@ Do not use it on a cluster that still works. To change a running cluster, use
   `make recover-ca` points it at the new cluster) run end to end on a throwaway
   cluster with `make test-dr`. That test does not cover real nodes, Longhorn, the NAS,
   Velero or Argo CD.
-- **Untested:** steps 5, 6 and 7 are written from the repository's configuration.
+- **Untested:** steps 5, 6, 7 and 8 are written from the repository's configuration.
   Read each step's expected result, and stop when reality differs from the page.
 
 Volume data (step 6) needs the NAS to be on and reachable from the nodes.
@@ -54,8 +54,9 @@ secret (restored with Infisical's database from the S3 backup).
 | 5 | Check the platform | 10 min | untested |
 | 6 | Restore the volumes | 1 to 3 hours | untested |
 | 7 | Bring the apps up | 30 min | untested |
-| 8 | Regenerate the Argo CD MCP token | 10 min | web UI steps written, not yet run on a rebuilt cluster |
-| 9 | Final checks | 5 min | works |
+| 8 | Restore the databases from their R2 backup | 20 min | untested |
+| 9 | Regenerate the Argo CD MCP token | 10 min | web UI steps written, not yet run on a rebuilt cluster |
+| 10 | Final checks | 5 min | works |
 
 ## 1. Get the repo ready
 
@@ -335,8 +336,8 @@ reachable first.
 
    A database that has its own R2 backup (see
    [What is backed up](02-what-is-backed-up.md)) comes back here as a volume copy
-   and is crash-consistent. To restore one to an exact time instead, use
-   [Restore an app's database](04-restore-an-app-database.md) after step 7.
+   and is crash-consistent, and as old as that Velero backup. Step 8 replaces it
+   with the newer copy from R2.
 
 6. Watch both restores until the phase is `Completed`:
 
@@ -392,7 +393,51 @@ such as MCPHub read Pocket ID's configuration when they start.
 
    Expect only the header line when everything is healthy.
 
-## 8. Regenerate the Argo CD MCP token
+## 8. Restore the databases from their R2 backup
+
+Step 6 brought each database back as a copy of its volume. That copy is as old as the
+Velero backup it came from, and it is crash-consistent. A database that has its own
+backup in R2 has a newer, consistent copy, up to the last few minutes before the
+disaster. Replace the volume copy with it, for every database that has one.
+
+1. List the databases that have a backup of their own:
+
+   ```bash
+   kubectl get objectstores.barmancloud.cnpg.io -A
+   ```
+
+   Expect one row per database, named `<app>-r2`, plus `infisical-aws` in the
+   `infisical` namespace. Skip `infisical`: step 3 restored it. Write down every
+   other namespace. Each one is an `<app>` below. If there are no other rows,
+   go to step 9.
+
+2. Wait until the apps from step 7 are `Synced` and `Healthy`, and until nobody is
+   using them. The restore replaces the app's data, so anything written while it
+   runs is lost.
+
+3. For each `<app>`, restore the newest copy and load it into the live database,
+   with the section "Replace a whole database" in
+   [Restore an app's database](04-restore-an-app-database.md). Leave out the
+   `recoveryTarget` so the restore runs to the end of the archive. Expect that
+   section to end with the temporary cluster deleted, and the app showing its
+   newest data.
+
+4. Check that the live cluster can still write its own backups. The volume copy is
+   older than the archive, so the two can disagree:
+
+   ```bash
+   kubectl get cluster <app>-database -n <app> -o jsonpath='{range .status.conditions[?(@.type=="ContinuousArchiving")]}{.status}{" "}{.message}{"\n"}{end}'
+   ```
+
+   Expect `True`. If it prints `False`, the new cluster cannot continue the old
+   archive. In `k8s/<stack>/<app>/templates/postgres.yaml`, change the `serverName`
+   under `plugins` from `<app>-database` to `<app>-database-r1`. Leave the
+   `serverName` under `externalClusters` (if you added one) alone. Merge the pull
+   request, wait two minutes, and run the command again. If `<app>-database-r1` was
+   used before, use `-r2`, `-r3`. The old archive stays where it is, so you can
+   still restore from it.
+
+## 9. Regenerate the Argo CD MCP token
 
 The Argo CD MCP server logs in to Argo CD with an API token. The rebuilt Argo CD
 has a new signing key, so the old token no longer works. Make a new one and put
@@ -466,7 +511,7 @@ The same, without the browser for steps 2 to 6.
    argocd logout 127.0.0.1:8081
    ```
 
-## 9. Final checks
+## 10. Final checks
 
 Run these three commands:
 
