@@ -27,6 +27,7 @@ const sidebars = {
         'recover/recover-the-cluster',
         'recover/what-is-backed-up',
         'recover/backup-schedule',
+        'recover/restore-an-app-database',
       ],
     },
     {
