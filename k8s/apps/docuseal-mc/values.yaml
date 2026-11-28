@@ -2,9 +2,6 @@
 app-template:
   controllers:
     docuseal:
-      # Stopped while the new database imports from the old one. Set back to 1 in the
-      # cut-over PR.
-      replicas: 0
       strategy: Recreate
       annotations:
         secrets.infisical.com/auto-reload: "true"
@@ -15,11 +12,12 @@ app-template:
             repository: docuseal/docuseal
             tag: 3.3.8
           env:
+            # CloudNativePG creates this Secret; `uri` is the full connection string.
             DATABASE_URL:
               valueFrom:
                 secretKeyRef:
-                  name: docuseal-mc-secrets
-                  key: DATABASE_URL
+                  name: docuseal-mc-database-app
+                  key: uri
     postgres:
       strategy: Recreate
       annotations:
