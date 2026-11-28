@@ -43,6 +43,9 @@ backup-status:
 db-backup:
 	@test -n "$(APP)" || { echo "Usage: make db-backup APP=<app>"; exit 1; }
 	$(PYTHON) scripts/db-backup.py $(APP)
+# Fail when a chart change renames or replaces a volume (Argo CD would delete the old one). Needs helm.
+check-pvcs:
+	$(PYTHON) scripts/check-pvcs.py $(ARGS)
 # Fail when a database backup could overlap Velero's Longhorn CSI snapshots.
 check-backups:
 	$(PYTHON) scripts/check-backup-windows.py

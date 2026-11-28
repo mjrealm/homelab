@@ -1,0 +1,2 @@
+# Volume changes that were checked and accepted, one `app/pvc-name` per line, with a reason.
+# scripts/check-pvcs.py fails when an app loses a volume and gains another (a possible rename).

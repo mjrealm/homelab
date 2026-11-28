@@ -120,3 +120,10 @@ app-template:
                           subPath: config.yaml
                           readOnly: false
 ```
+
+#### Volume names (do not rename a volume by accident)
+app-template names each PVC `<release>-<identifier>` when the chart has more than one `persistence` entry, and just `<release>` when it has only one. So removing one of two entries (for example the old Postgres volume) renames the other. Argo CD then creates an empty volume and prunes the old one, and the storage class deletes it with its data. This destroyed n8n's data volume once.
+
+- To keep the old name, set `suffix: <identifier>` on the surviving entry (for example `suffix: data` keeps `<release>-data`), or use `existingClaim: <old name>`.
+- Run `make check-pvcs` before opening the PR. It renders every changed chart on `main` and on your branch and fails when a volume disappears while another appears. A volume that only disappears is a notice: say in the PR that its data is deleted when it merges.
+- Accepted exceptions go in `scripts/check-pvcs.allow` (`app/pvc-name`, with a comment saying why).

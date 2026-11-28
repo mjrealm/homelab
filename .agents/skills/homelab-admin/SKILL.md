@@ -49,7 +49,8 @@ Read the relevant file before writing manifests:
 1. Compare the change against the chart's default `values.yaml` and keep the same structure.
 2. Put any new sensitive values in Infisical (see `references/helm-template.md`), and list the new keys in the PR. They must exist before the merge.
 3. If you change a database backup (schedule, retention, a new database), follow `references/database-backup.md`: `make check-backups`, the R2 budget numbers in the PR, and the docs and diagrams.
-4. Validate, clean up, commit and open a PR as described in `AGENTS.md`.
+4. If you add or remove a `persistence` entry, compare the PVC names on `main` and on your branch with `make check-pvcs`, and keep every surviving volume's name (see `references/helm-template.md`).
+5. Validate, clean up, commit and open a PR as described in `AGENTS.md`.
 
 ### Debug an application
 
@@ -63,6 +64,7 @@ Read the relevant file before writing manifests:
 - The app is deployed by Argo CD from Git with no manual cluster changes.
 - Every exposed app appears on the Homepage dashboard with a working icon.
 - No secret value is ever committed. Secrets live in Infisical, and the PR lists every key the user must add.
+- No volume is renamed or replaced by accident (`make check-pvcs` passes).
 - Every database you add or change follows the backup defaults, the total R2 usage stays under the 10 GB budget, and the backup docs and diagrams match the config.
 
 ## Reporting
