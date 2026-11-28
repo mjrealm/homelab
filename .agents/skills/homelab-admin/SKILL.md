@@ -34,7 +34,7 @@ Read the relevant file before writing manifests:
    - **OIDC supported:** offer OIDC through Pocket ID (follow `references/oidc.md`), or no auth.
    - **OIDC not supported:** offer TinyAuth forward auth (see `references/ingress.md`), or no auth.
 6. **Handle secrets.** Follow "Secrets" in `AGENTS.md` and the Secrets section of `references/helm-template.md`: create the `InfisicalSecret` with `make infisicalsecret`, reference the Secret, and add the `auto-reload` annotation. Never ask the user to paste a secret into the chat. List the keys the user must add in Infisical in the PR, including `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` when the app has a CNPG backup.
-7. **Back up the database.** If the app has a database, add the CNPG backup with the default weekly schedule and 3 day retention, run `make check-backups`, do the R2 budget check, and update the backup docs and diagrams, all as in `references/database-backup.md`.
+7. **Back up the database.** If the app has a database, add the CNPG backup with the default weekly schedule and 3 day retention, run `make check-backups`, do the R2 budget check, and update the backup docs and diagrams, all as in `references/database-backup.md`. If the owner says the database is not important, use CloudNativePG without a backup (no `plugins`, `ObjectStore` or `ScheduledBackup`, no R2 keys) and say so in the PR.
 8. **Validate, clean up, commit and open a PR** as described in `AGENTS.md`. Remove `charts/`, `Chart.lock` and any other files you created for testing, even if gitignored.
 
 ### Uninstall an application
