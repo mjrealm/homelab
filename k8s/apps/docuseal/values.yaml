@@ -18,36 +18,12 @@ app-template:
                 secretKeyRef:
                   name: docuseal-database-app
                   key: uri
-    postgres:
-      strategy: Recreate
-      annotations:
-        secrets.infisical.com/auto-reload: "true"
-      containers:
-        postgres:
-          nameOverride: postgres
-          image:
-            repository: postgres
-            tag: 15.190
-          env:
-            POSTGRES_USER: postgres
-            POSTGRES_DB: docuseal
-            PGDATA: /var/lib/postgresql/data/pg_data
-            POSTGRES_PASSWORD:
-              valueFrom:
-                secretKeyRef:
-                  name: docuseal-secrets
-                  key: POSTGRES_PASSWORD
   service:
     docuseal:
       controller: docuseal
       ports:
         http:
           port: 3000
-    postgres:
-      controller: postgres
-      ports:
-        http:
-          port: 5432
 
   ingress:
     docuseal:
@@ -77,6 +53,9 @@ app-template:
   persistence:
     data:
       enabled: true
+      # Keep the volume's existing name (<app>-data). With a single volume left, app-template
+      # would otherwise rename it, and Argo CD would prune the old volume with all its data.
+      suffix: data
       type: persistentVolumeClaim
       accessMode: ReadWriteOnce
       size: 1Gi
@@ -84,15 +63,6 @@ app-template:
         docuseal:
           docuseal:
             - path: /data
-    pg-data:
-      enabled: true
-      type: persistentVolumeClaim
-      accessMode: ReadWriteOnce
-      size: 4Gi
-      advancedMounts:
-        postgres:
-          postgres:
-            - path: /var/lib/postgresql/data
 
 # Database backups to Cloudflare R2 (CloudNativePG Barman plugin). The access key and
 # secret are in Infisical, in this app's folder: R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
