@@ -25,11 +25,12 @@ app-template:
             PUID: "1000"
             PGID: "1000"
             DB_PROVIDER: postgres
+            # CloudNativePG creates this Secret; `uri` is the full connection string.
             DB_CONNECTION_STRING:
               valueFrom:
                 secretKeyRef:
-                  name: pocket-id-secrets
-                  key: DB_CONNECTION_STRING
+                  name: pocket-id-database-app
+                  key: uri
             ENCRYPTION_KEY:
               valueFrom:
                 secretKeyRef:
