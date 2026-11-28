@@ -40,6 +40,7 @@ const sidebars = {
         'operate/infisical-auth-errors',
         'operate/test-cluster',
         'operate/make-commands',
+        'operate/upgrade-postgres',
       ],
     },
   ],

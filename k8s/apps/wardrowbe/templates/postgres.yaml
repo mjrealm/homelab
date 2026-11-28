@@ -11,7 +11,7 @@ spec:
     initdb:
       database: wardrowbe
       owner: app
-  imageName: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
+  imageName: {{ .Values.database.image.repository }}:{{ .Values.database.image.tag }}
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true

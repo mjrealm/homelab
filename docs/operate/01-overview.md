@@ -40,6 +40,7 @@ never read a password manager themselves.
 ## Other commands
 
 Every `make` command, with what it does and what to expect, is on the [Make commands cheatsheet](06-make-commands.md).
+How the databases' PostgreSQL version is pinned and updated is on [Update PostgreSQL](07-upgrade-postgres.md).
 
 | Command | What it does |
 |---|---|
