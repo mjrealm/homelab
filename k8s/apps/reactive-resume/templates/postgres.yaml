@@ -12,20 +12,3 @@ spec:
     initdb:
       database: reactive_resume
       owner: app
-      # One-time copy from the old Postgres Deployment. It runs only when this
-      # cluster is first created; later changes here are ignored.
-      import:
-        type: microservice
-        databases:
-          - postgres
-        source:
-          externalCluster: old-postgres
-  externalClusters:
-    - name: old-postgres
-      connectionParameters:
-        host: reactive-resume-postgres
-        user: postgres
-        dbname: postgres
-      password:
-        name: reactive-resume-secrets
-        key: POSTGRES_PASSWORD

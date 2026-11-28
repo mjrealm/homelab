@@ -2,9 +2,6 @@
 app-template:
   controllers:
     n8n:
-      # Stopped while the new database imports from the old one. Set back to 1 in the
-      # cut-over PR.
-      replicas: 0
       strategy: Recreate
       annotations:
         secrets.infisical.com/auto-reload: "true"
@@ -26,15 +23,20 @@ app-template:
             N8N_RUNNERS_ENABLED: "true"
             DB_TYPE: postgresdb
             DB_POSTGRESDB_DATABASE: n8n
-            DB_POSTGRESDB_HOST: n8n-postgres
+            DB_POSTGRESDB_HOST: n8n-database-rw
             DB_POSTGRESDB_PORT: "5432"
-            DB_POSTGRESDB_USER: n8n
             DB_POSTGRESDB_SCHEMA: public
+            # CloudNativePG creates this Secret for the database owner.
+            DB_POSTGRESDB_USER:
+              valueFrom:
+                secretKeyRef:
+                  name: n8n-database-app
+                  key: username
             DB_POSTGRESDB_PASSWORD:
               valueFrom:
                 secretKeyRef:
-                  name: n8n-secrets
-                  key: POSTGRES_PASSWORD
+                  name: n8n-database-app
+                  key: password
             N8N_HOST: n8n.mdeleon.dev
             WEBHOOK_URL: https://n8n.mdeleon.dev/
     postgres:

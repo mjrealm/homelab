@@ -12,8 +12,8 @@ spec:
     initdb:
       database: hindsight
       owner: app
-      # One-time copy from the old Postgres Deployment. It runs only when this
-      # cluster is first created; later changes here are ignored.
+      # One-time copy from the old Postgres. It ran when this cluster was first
+      # created; later changes here are ignored. Removed with the old Postgres.
       import:
         type: microservice
         databases:
@@ -29,3 +29,62 @@ spec:
       password:
         name: hindsight-secrets
         key: POSTGRES_PASSWORD
+  # The chart builds the database URL itself and can only read POSTGRES_PASSWORD from
+  # hindsight-secrets, so the `app` user gets that same password (from Infisical) instead
+  # of a generated one.
+  managed:
+    roles:
+      - name: app
+        ensure: present
+        login: true
+        passwordSecret:
+          name: hindsight-database-auth
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: hindsight-r2
+        serverName: hindsight-database
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: hindsight-r2
+spec:
+  retentionPolicy: {{ .Values.backup.r2.retention | quote }}
+  configuration:
+    destinationPath: s3://{{ .Values.backup.r2.bucket }}/hindsight
+    endpointURL: {{ .Values.backup.r2.endpointURL | quote }}
+    s3Credentials:
+      accessKeyId:
+        name: hindsight-secrets
+        key: R2_ACCESS_KEY_ID
+      secretAccessKey:
+        name: hindsight-secrets
+        key: R2_SECRET_ACCESS_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+  # R2 has no regions, and rejects the newer default S3 checksums.
+  instanceSidecarConfiguration:
+    env:
+      - name: AWS_DEFAULT_REGION
+        value: auto
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: hindsight-weekly
+spec:
+  schedule: {{ .Values.backup.r2.schedule | quote }}
+  backupOwnerReference: self
+  cluster:
+    name: hindsight-database
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
