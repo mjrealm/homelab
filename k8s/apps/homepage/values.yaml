@@ -265,7 +265,7 @@ homepage:
     services:
       - AI:
           - oMLX Dashboard:
-              icon: sh-observer-ai-light.png
+              icon: https://cdn.jsdelivr.net/gh/jundot/omlx@main/docs/images/icon-rounded-dark.svg
               href: "{{HOMEPAGE_VAR_OMLX_DASHBOARD_URL}}"
               description: oMLX Admin Dashboard
       - Unifi:

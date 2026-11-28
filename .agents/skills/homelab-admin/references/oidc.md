@@ -25,4 +25,4 @@ Configuring OIDC requires credentials (Client ID and Client Secret) from Pocket 
 ## Strict Rules to Follow
 - OIDC client IDs and secrets **MUST** be stored in Infisical, never in `values.yaml`. Refer to `helm-template.md` for more information.
 - Make sure the PR clearly highlights the OIDC setup in the PR description.
-- Ensure OIDC is part of free tier of the application. If not, find an alternative such as LDAP (lldap) or TinyAuth.
+- Ensure OIDC is part of free tier of the application. If not, find an alternative such as TinyAuth.
