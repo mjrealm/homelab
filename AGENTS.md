@@ -111,6 +111,22 @@ All Cloudflare R2 usage together must stay under **10 GB**, the free tier. That 
 - Default for a database backup: a weekly base backup (a Sunday, `backup.r2.schedule`) with `retention: 3d`. Use daily base backups or a longer retention only for small databases whose data matters (for example sure), and say so in the PR with the size estimate.
 - Keep `retention` and `schedule` for each database in `backup.r2` of its `values.yaml`, and run `make check-backups` after changing a schedule.
 
+## Backup docs and diagrams
+
+A new or changed backup spec changes the backup docs too, in the same PR. A backup spec is any of: a CloudNativePG `ObjectStore` or `ScheduledBackup`, a `backup` block in a `values.yaml`, a Velero schedule or namespace list, a retention, or a backup destination (R2, S3, NAS). Removing an app that has a backup counts.
+
+Update every one of these that the change touches:
+
+- `docs/recover/03-backup-schedule.md`: the schedule table, and the rule text if the window moved.
+- `docs/recover/02-what-is-backed-up.md`: the table of copies (what, tool, where, how often, kept for, restore from).
+- `docs/recover/01-recover-the-cluster.md`: the restore steps, if a database or namespace is added to or dropped from what a rebuild restores.
+- `docs/recover/img/backup-schedule.svg`: one row per database base backup and the window label.
+- `docs/recover/img/backups.svg`: the tool, destination and retention boxes.
+
+After you edit an SVG, check that it is valid with `xmllint --noout <file>`, render it (on macOS, `qlmanage -t -s 1400 -o <dir> <file>`) and look at the image for clipped or overlapping labels. Run `make check-backups`, and build the docs site (`npm --prefix website run build`) to catch broken links. Remove `website/node_modules` and `website/build` afterwards.
+
+Don't state counts or versions that change as the cluster changes; name the file that defines each fact.
+
 ## Docs
 
 The runbooks in `docs/` are published with Docusaurus (`make docs` previews them). The reader is often in the middle of an outage, so:
