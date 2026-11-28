@@ -1,0 +1,198 @@
+# Make commands cheatsheet
+
+Use this to find the `make` command for what you want to do, and to check that it is
+safe to run. Run every command in the Terminal, from the root of the repository.
+The commands are defined in `Makefile`, `metal/Makefile` and `k8s/Makefile`. Those
+files are the source of truth; to list the targets in the root file, run:
+
+```bash
+grep -E '^[a-z-]+:' Makefile
+```
+
+:::warning Never run a bare `make`
+With no target, `make` runs `metal` and then `bootstrap`. That is the first-day
+procedure for a new cluster. Always name the target.
+:::
+
+## Before you run a command that touches the cluster
+
+Check which cluster `kubectl` points at:
+
+```bash
+kubectl config current-context
+```
+
+Expect `k3s-ansible` for the real cluster. The `test-*` commands use their own
+kubeconfig and refuse anything that is not a `k3d-` context. If the context is
+wrong, run `make kubeconfig`, then check again.
+
+The Makefile puts the project's `.venv` first on `PATH`, so Ansible and Python
+come from it. Do not run `ansible-playbook` directly.
+
+## I want to ...
+
+| I want to | Command | Changes the real cluster? |
+|---|---|---|
+| Set up my Mac for the first time | `make deps` | No |
+| Fetch the kubeconfig again | `make kubeconfig` | No |
+| Preview the documentation site | `make docs` | No |
+| Add a secret for an app | `make infisicalsecret` | No |
+| Check backups don't overlap | `make check-backups` | No |
+| Build the nodes and k3s | `make metal` | Yes (nodes) |
+| Install everything on a new cluster | `make bootstrap` | Yes (new cluster only) |
+| Repair or re-apply part of a live cluster | `make upgrade TAGS=<tag>` | Yes |
+| Set up a new Infisical | `make infisical-setup` | Yes (Infisical) |
+| Rebuild after a disaster | `make recover`, then the others in "After a disaster" | Yes |
+| Try a change safely | `make test-up` and the other `test-*` commands | No, only a throwaway cluster |
+
+## Workstation
+
+### `make deps`
+
+Installs the tools with Homebrew (`kubectl`, `helm`, `gitleaks`, `node`, `k3d`,
+`argocd`, `velero`, OrbStack), the Python environment in `.venv` with Ansible and
+pre-commit, and installs the pre-commit hook. Safe to repeat; it skips what is
+installed.
+
+- **Expect:** it ends without an error. Then `.venv/bin/ansible --version` prints a
+  version.
+- **If it fails:** run it again. If a tool is still missing, install that one with
+  `brew install <tool>`. Details: [Workstation setup](../prepare/01-workstation-setup.md).
+
+### `make kubeconfig`
+
+Fetches the kubeconfig from the control plane over SSH and merges it into
+`~/.kube/config`. It asks for your sudo password (`-K`). Use it when `kubectl`
+cannot reach the cluster or the context is missing.
+
+- **Expect:** `kubectl config get-contexts` lists `k3s-ansible`.
+- **If it fails:** check you can SSH to the node, then run it again.
+
+### `make docs`
+
+Installs the site's packages and starts a local preview at
+<http://localhost:3000/homelab/>. Stop it with Ctrl-C.
+
+- **Expect:** the browser page shows the runbooks, and editing a file under `docs/`
+  updates it.
+
+### `make infisicalsecret`
+
+Creates `k8s/<stack>/<app>/templates/infisicalsecret.yaml` from questions: the stack,
+the app and the key names. It then prints the lines to put in `values.yaml`. It only
+writes a file; it does not touch the cluster and does not create the keys. To skip
+the questions:
+
+```bash
+make infisicalsecret ARGS="-e stack=apps -e app=<app>"
+```
+
+- **Expect:** the new file exists, and the lines to copy are printed.
+- **Then:** add the keys in Infisical yourself. See
+  [Add an app's secrets](03-add-app-secrets.md).
+
+### `make check-backups`
+
+Fails when a database backup could overlap Velero's Longhorn snapshots, and prints
+every backup time. CI runs it on each push.
+
+- **Expect:** the last line starts with `ok:`.
+- **If it prints `FAIL:`:** it names the two backups that are too close. Move one in
+  its `values.yaml`. See [Backup schedule](../recover/03-backup-schedule.md).
+- **If it prints `ModuleNotFoundError: No module named 'yaml'`:** your `make` used
+  the wrong Python. Run `.venv/bin/python scripts/check-backup-windows.py`.
+
+## Build a new cluster
+
+Do these once, in order, for a cluster that has nothing installed. The full
+procedure is [Install the cluster](../build/01-cluster-install.md).
+
+### `make metal`
+
+Provisions the nodes with Ansible and installs k3s. It first checks that SSH
+access to the nodes works, and asks for your sudo password. Safe to repeat. It
+also holds the operating system and k3s settings, so run it after changing those.
+
+- **Expect:** `PLAY RECAP` with `failed=0`.
+
+### `make bootstrap`
+
+Installs cert-manager, Longhorn, the Infisical stack and Argo CD on a **new**
+cluster. It refuses to run if the cluster already has Argo CD, Infisical,
+cert-manager or Longhorn.
+
+- **Expect:** it prints the cluster it will touch and asks `y`. It ends with
+  `PLAY RECAP` and `failed=0`.
+- **If it stops half-way:** do not re-run it. Run `make upgrade TAGS=<tag>` for the
+  part that failed. See [Which playbook do I run?](01-overview.md).
+
+### `make infisical-setup`
+
+On a brand-new Infisical, creates the admin, the `dr-admin` identity, one project
+and one machine identity per stack, through its API. Extra options go in `ARGS`:
+`ARGS="--org <name>"` names the organization, and `ARGS="--port-forward"` reaches
+Infisical through a `kubectl` tunnel when there is no ingress yet.
+
+- **Expect:** it prints what it created and writes the new identity IDs into
+  `scripts/infisicalsecret/stacks.yml`. Commit that file.
+- **Details:** [Set up Infisical](../build/02-infisical-setup.md).
+
+## Change a live cluster
+
+### `make upgrade TAGS=<tag>`
+
+Re-runs one part of the bootstrap playbook on a live cluster. `TAGS` is required.
+The tags are:
+
+| Tag | Use it to |
+|---|---|
+| `root` | Re-apply the root chart (the Argo CD projects and ApplicationSets) |
+| `argocd` | Repair or upgrade Argo CD |
+| `aws-credentials` | Rotate the AWS key used for Infisical's backup |
+
+Without `TAGS` it stops and lists them.
+
+- **Expect:** `PLAY RECAP` with `failed=0`.
+- **Details:** [Upgrade or extend a live cluster](02-upgrade.md).
+
+### `make apply-root`
+
+Shorthand for `make upgrade TAGS=root`. Run it only after you change
+`k8s/bootstrap/charts/root`.
+
+## After a disaster
+
+Use these only to rebuild a cluster that was lost, in this order, with the steps
+and checks in [Recover the cluster](../recover/01-recover-the-cluster.md).
+`make recover` refuses to run on a cluster that is in use.
+
+| Command | What it does |
+|---|---|
+| `make recover` | Restores Infisical from its backup, installs Argo CD and starts only the `system` stack |
+| `make recover-ca` | Points Infisical's stack identities at the new cluster's certificate authority |
+| `make recover-stage STAGE=platform` | Adds the `platform` stack once the volumes are restored |
+| `make recover-stage STAGE=all` | Adds every other stack |
+
+`make recover-stage` stops unless `STAGE` is `platform` or `all`.
+
+## Test on a throwaway cluster
+
+These need Docker (OrbStack, installed by `make deps`). They run on a local `k3d`
+cluster with its own kubeconfig in `.test/`, and refuse to touch the real cluster.
+Details: [Try a change on a throwaway cluster](05-test-cluster.md).
+
+| Command | What it does |
+|---|---|
+| `make test-up` | Creates the test cluster |
+| `make test-status` | Shows whether it exists and is healthy |
+| `make test-bootstrap` | Runs the bootstrap playbook on it. Stops with `No test cluster` if you have not run `make test-up` |
+| `make test-recover` | Runs the recovery playbook on it |
+| `make test-dr` | Rehearses a whole disaster recovery on throwaway clusters |
+| `make test-down` | Deletes the test cluster |
+
+- **Start clean:** run `make test-down`, then `make test-up`.
+
+## Commands that live in `metal/`
+
+`make -C metal ssh-access` checks and sets up SSH access to the nodes. `make metal`
+runs it for you, so you rarely need it alone.
