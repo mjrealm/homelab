@@ -55,6 +55,7 @@ velero:
           - hindsight
           - outline
           - infisical
+          - pocket-id
     biweekly-backup:
       schedule: "0 4 * * 0,3"
       template:
