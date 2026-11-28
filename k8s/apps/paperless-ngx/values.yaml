@@ -53,6 +53,9 @@ app-template:
             tag: 3.5.1
           env:
             PAPERLESS_URL: https://paperless.mdeleon.dev
+            # Since v3, Paperless only accepts the host in PAPERLESS_URL unless this is set. The
+            # in-cluster names are used by the Homepage widget, paperless-gpt and the MCP bridge.
+            PAPERLESS_ALLOWED_HOSTS: paperless.mdeleon.dev,paperless-ngx-paperless,paperless-ngx-paperless.paperless-ngx.svc,paperless-ngx-paperless.paperless-ngx.svc.cluster.local,localhost
             PAPERLESS_CONSUMER_POLLING_INTERVAL: 10
             PAPERLESS_REDIS: redis://paperless-ngx-redis:6379
             PAPERLESS_DBENGINE: postgresql
