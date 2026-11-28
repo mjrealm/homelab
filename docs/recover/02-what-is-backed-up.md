@@ -36,6 +36,35 @@ them expires, because the volume snapshot class uses `deletionPolicy: Retain`. T
 backups on the NAS therefore grow until you prune them. Check the NAS free space now and then, and prune old backups in the
 Longhorn web page (**Backup**) if it runs low.
 
+## How recent a restore can be
+
+What the newest restore point is depends on the copy:
+
+| Copy | Newest point you can restore to |
+|---|---|
+| A database with its own Barman backup | The last WAL file that reached R2, usually minutes before the failure. You can pick any time from the earliest recoverability point (set by `backup.r2.retention`) to then |
+| A database without its own backup, and every other volume | The newest completed Velero backup that includes its namespace: up to a day old for the namespaces under `daily-backup` in `k8s/system/velero/values.yaml`, up to a few days for the rest |
+
+To see the real times for every database and namespace, run this in the Terminal,
+from the repo root, with `kubectl` pointed at the cluster:
+
+```bash
+make backup-status
+```
+
+Expect two tables. The first has a row per database with a backup of its own, with
+`EARLIEST` (the oldest time you can restore to), `LAST BASE BACKUP` and `NEWEST` (the
+last WAL file archived). The second has a row per app namespace with the newest
+Velero backup that includes it. It changes nothing.
+
+Read the first table like this:
+
+| You see | It means | What to do |
+|---|---|---|
+| `-` under `EARLIEST` | No base backup has finished, so nothing can be restored, even though WAL is archived | Wait for the scheduled backup, or apply a `Backup` resource (`method: plugin`, `pluginConfiguration.name: barman-cloud.cloudnative-pg.io`) in the app's namespace |
+| `NEWEST` older than the app's usual write rhythm | The archive has stalled | Check `kubectl get cluster <app>-database -n <app>` for `ContinuousArchiving` and the logs of the database pod |
+| `EARLIEST` newer than you expected | Old base backups were pruned by `backup.r2.retention`, or the database is new | Nothing, unless you need an older point. Then raise the retention and check the R2 budget in `AGENTS.md` |
+
 ## Backups never overlap the Longhorn snapshots
 
 Velero takes the Longhorn CSI snapshots, so database base backups run in a separate

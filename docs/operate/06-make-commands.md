@@ -38,6 +38,7 @@ come from it. Do not run `ansible-playbook` directly.
 | Preview the documentation site | `make docs` | No |
 | Add a secret for an app | `make infisicalsecret` | No |
 | Check backups don't overlap | `make check-backups` | No |
+| See how recent each restore can be | `make backup-status` | No |
 | Build the nodes and k3s | `make metal` | Yes (nodes) |
 | Install everything on a new cluster | `make bootstrap` | Yes (new cluster only) |
 | Repair or re-apply part of a live cluster | `make upgrade TAGS=<tag>` | Yes |
@@ -103,6 +104,16 @@ every backup time. CI runs it on each push.
   creates. The Makefile uses it automatically.
 - **If it prints `ModuleNotFoundError: No module named 'yaml'`:** the environment is
   missing or out of date. Run `make deps`, then run the command again.
+
+### `make backup-status`
+
+Prints, for every database with its own backup, the earliest and newest time you can
+restore to, and for every other app namespace the newest Velero backup that includes
+it. It only reads from the cluster, so it needs `kubectl` pointed at `k3s-ansible`.
+
+- **Expect:** two tables. A `-` under `EARLIEST` means that database has no base
+  backup yet. Details and what each column means:
+  [What is backed up](../recover/02-what-is-backed-up.md).
 
 ## Build a new cluster
 

@@ -60,10 +60,10 @@ Read-only, with context `k3s-ansible`:
 ```bash
 kubectl get cluster.postgresql.cnpg.io -n <app>
 kubectl get backups.postgresql.cnpg.io -n <app>
-kubectl get cluster <app>-database -n <app> -o jsonpath='{.status.firstRecoverabilityPoint}'
+make backup-status
 ```
 
-Expect the cluster `Ready`, and a timestamp from the last command once the first base backup has finished. An empty value means no base backup has completed yet.
+Expect the cluster `Ready`. In the `make backup-status` table, the app's database has times under `EARLIEST` and `NEWEST` once the first base backup has finished. A `-` under `EARLIEST` means no base backup has completed yet, so nothing can be restored. The Barman plugin keeps the recovery window on the `ObjectStore` (`.status.serverRecoveryWindow`), not on the Cluster, so `firstRecoverabilityPoint` on the Cluster is always empty.
 
 To take one now, apply a `Backup` resource (`method: plugin`, `pluginConfiguration.name: barman-cloud.cloudnative-pg.io`) in the app's namespace. This changes the cluster outside Git, so do it only when the user asks. It's a one-off object that Argo CD doesn't manage. Don't commit it. A base backup runs while Postgres stays up.
 

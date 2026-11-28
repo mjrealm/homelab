@@ -36,6 +36,9 @@ apply-root:
 # Disposable test cluster (needs Docker via OrbStack). Never touches the real cluster:
 # the playbooks are pointed at .test/kubeconfig, and the test profile refuses any
 # kubectl context that does not start with "k3d-".
+# Show how far back, and how recent, each backup can restore (read-only, needs kubectl).
+backup-status:
+	python3 scripts/backup-status.py
 # Fail when a database backup could overlap Velero's Longhorn CSI snapshots.
 check-backups:
 	$(PYTHON) scripts/check-backup-windows.py
