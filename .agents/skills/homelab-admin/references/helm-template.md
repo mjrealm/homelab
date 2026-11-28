@@ -26,7 +26,7 @@
 ### Secrets
 Secrets live in Infisical, never in Git, the chart or `values.yaml`. There is no sops, age, helm-secrets, `secrets.yaml` or `secrets.dec.yaml`. The full rules are in "Secrets" in `AGENTS.md`; the procedure is:
 
-1. **Create the `InfisicalSecret`.** Run `make infisicalsecret` (add `ARGS="-e stack=apps -e app=<app>"` to skip the questions). It writes `templates/infisicalsecret.yaml`, fills in the project, machine identity and service account for the stack, and prints the `values.yaml` lines. Or copy a recent one, for example `k8s/platform/lldap/templates/infisicalsecret.yaml`. Identity IDs are in `scripts/infisicalsecret/stacks.yml`.
+1. **Create the `InfisicalSecret`.** Run `make infisicalsecret` (add `ARGS="-e stack=apps -e app=<app>"` to skip the questions). It writes `templates/infisicalsecret.yaml`, fills in the project, machine identity and service account for the stack, and prints the `values.yaml` lines. Or copy a recent one, for example `k8s/apps/immich/templates/infisicalsecret.yaml`. Identity IDs are in `scripts/infisicalsecret/stacks.yml`.
 2. **Know where the keys go.** One Infisical project per stack (`apps`, `platform`, `system`, `ai`), environment `prod`, folder `/<app>`. The operator creates the Secret `<app>-secrets` in the app's namespace.
 3. **Reference the Secret** from `values.yaml` with `envFrom`, `secretKeyRef` or `existingSecret`. For `bjw-s` app-template, `env` and `envFrom` go under `controllers.<name>.containers.<container>`.
 4. **Reload on change.** Add `secrets.infisical.com/auto-reload: "true"` to the controller's `annotations`, so the pod restarts when a key changes.

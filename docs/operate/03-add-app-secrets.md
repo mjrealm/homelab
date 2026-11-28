@@ -93,7 +93,7 @@ spec:
 
 The command cannot write values that are built from several keys (for example a
 database URL). Add those by hand under `managedKubeSecretReferences`, with a
-`template:` block. `k8s/platform/lldap/templates/infisicalsecret.yaml` is an
+`template:` block. `k8s/apps/immich/templates/infisicalsecret.yaml` is an
 example.
 
 ### By hand

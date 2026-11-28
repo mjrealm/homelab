@@ -17,7 +17,7 @@ Each app lives in exactly one stack:
 | Stack | What belongs there | Examples |
 |---|---|---|
 | `k8s/apps/` | Standalone end-user services that do one thing well. Most apps go here. They consume platform services (SSO, messaging) but don't orchestrate other apps. | immich, mealie, paperless-ngx, n8n |
-| `k8s/platform/` | Shared base layers other apps depend on: identity, messaging, databases, management hubs. | pocket-id, lldap, tinyauth, emqx, cnpg |
+| `k8s/platform/` | Shared base layers other apps depend on: identity, messaging, databases, management hubs. | pocket-id, tinyauth, emqx, cnpg |
 | `k8s/system/` | Components that keep the cluster itself running and observable. | velero, metallb, reloader, kured, cloudflared |
 | `k8s/ai/` | AI agents, model UIs and AI tooling. | hermes, open-webui, mcphub |
 | `k8s/bootstrap/` | Prerequisites installed before Argo CD can deploy anything else. | argocd, cert-manager, cilium |
@@ -86,7 +86,7 @@ kubectl config current-context
 Secrets live in **Infisical**, not in Git. The Infisical operator syncs them into Kubernetes Secrets. There is no sops, age or helm-secrets any more, and no `secrets.yaml` or `secrets.dec.yaml` files.
 
 - One Infisical project and machine identity per stack (`apps`, `platform`, `system`, `ai`); see `docs/operate/03-add-app-secrets.md` for the project slugs and identity IDs. Keys go in environment `prod`, in a folder named after the app (`/<app>`).
-- Each app has `templates/infisicalsecret.yaml` (an `InfisicalSecret`) that creates a Secret named `<app>-secrets`. Create it with `make infisicalsecret` (it asks for the stack, app and keys, fills in the project, identity and service account, and prints the `values.yaml` lines), or copy a recent one, for example `k8s/platform/lldap/templates/infisicalsecret.yaml`. Identity IDs live in `scripts/infisicalsecret/stacks.yml`.
+- Each app has `templates/infisicalsecret.yaml` (an `InfisicalSecret`) that creates a Secret named `<app>-secrets`. Create it with `make infisicalsecret` (it asks for the stack, app and keys, fills in the project, identity and service account, and prints the `values.yaml` lines), or copy a recent one, for example `k8s/apps/immich/templates/infisicalsecret.yaml`. Identity IDs live in `scripts/infisicalsecret/stacks.yml`.
 - Reference the Secret from `values.yaml` with `envFrom`, `secretKeyRef` or `existingSecret`. Add `secrets.infisical.com/auto-reload: "true"` to the controller's annotations so pods restart when a key changes.
 - To build a value from several keys (a database URL, for example), use `template.data` in the `InfisicalSecret`, with Go templates escaped for Helm.
 - Hostnames, ports and other non-secret settings stay in `values.yaml`. LAN IPs, personal emails, client IDs and client secrets go in Infisical.
