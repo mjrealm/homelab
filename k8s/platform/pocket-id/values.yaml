@@ -54,25 +54,6 @@ app-template:
                   key: SMTP_PASSWORD
             SMTP_TLS: starttls
             EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED: "true"
-    postgres:
-      strategy: Recreate
-      annotations:
-        secrets.infisical.com/auto-reload: "true"
-      containers:
-        postgres:
-          nameOverride: postgres
-          image:
-            repository: postgres
-            tag: "16.15"
-          env:
-            POSTGRES_PASSWORD:
-              valueFrom:
-                secretKeyRef:
-                  name: pocket-id-secrets
-                  key: POSTGRES_PASSWORD
-            POSTGRES_USER: postgres
-            POSTGRES_DB: pocketid
-            PGDATA: /var/lib/postgresql/data/pg_data
 
   service:
     pocket-id:
@@ -80,11 +61,6 @@ app-template:
       ports:
         http:
           port: 1411
-    postgres:
-      controller: postgres
-      ports:
-        http:
-          port: 5432
 
   persistence:
     data:
@@ -96,15 +72,6 @@ app-template:
         pocket-id:
           pocket-id:
             - path: /app/data
-    pg-data:
-      enabled: true
-      type: persistentVolumeClaim
-      accessMode: ReadWriteOnce
-      size: 4Gi
-      advancedMounts:
-        postgres:
-          postgres:
-            - path: /var/lib/postgresql/data
   ingress:
     pocket-id:
       enabled: true
