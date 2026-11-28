@@ -74,11 +74,11 @@
 <text x="178" y="398" font-size="12.5" font-weight="400" fill="#334155" text-anchor="end">hindsight (weekly)</text>
 <rect x="470.0" y="382" width="20.0" height="20" rx="4" fill="#2563eb" fill-opacity="0.9" stroke="#1d4ed8" stroke-width="1.2"/>
 <text x="178" y="426" font-size="12.5" font-weight="400" fill="#334155" text-anchor="end">docuseal (daily)</text>
-<rect x="510.0" y="410" width="20.0" height="20" rx="4" fill="#2563eb" fill-opacity="0.9" stroke="#1d4ed8" stroke-width="1.2"/>
+<rect x="270.0" y="410" width="20.0" height="20" rx="4" fill="#2563eb" fill-opacity="0.9" stroke="#1d4ed8" stroke-width="1.2"/>
 <text x="178" y="454" font-size="12.5" font-weight="400" fill="#334155" text-anchor="end">docuseal-mc (daily)</text>
-<rect x="190.0" y="438" width="20.0" height="20" rx="4" fill="#2563eb" fill-opacity="0.9" stroke="#1d4ed8" stroke-width="1.2"/>
+<rect x="270.0" y="438" width="20.0" height="20" rx="4" fill="#2563eb" fill-opacity="0.9" stroke="#1d4ed8" stroke-width="1.2"/>
 <text x="178" y="482" font-size="12.5" font-weight="400" fill="#334155" text-anchor="end">mcphub (weekly)</text>
-<rect x="1110.0" y="466" width="20.0" height="20" rx="4" fill="#2563eb" fill-opacity="0.9" stroke="#1d4ed8" stroke-width="1.2"/>
+<rect x="270.0" y="466" width="20.0" height="20" rx="4" fill="#2563eb" fill-opacity="0.9" stroke="#1d4ed8" stroke-width="1.2"/>
 <rect x="30" y="569" width="22" height="12" rx="3" fill="#ea580c" fill-opacity="0.85" stroke="#c2410c"/>
 <text x="58" y="580" font-size="12" font-weight="400" fill="#475569" text-anchor="start">Velero, winter (PST)</text>
 <rect x="215" y="569" width="22" height="12" rx="3" fill="#ea580c" fill-opacity="0.35" stroke="#c2410c"/>

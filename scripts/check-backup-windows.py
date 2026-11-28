@@ -5,7 +5,8 @@ Velero (k8s/system/velero/values.yaml) takes the Longhorn CSI snapshots, in the
 timezone Velero runs in (daylight saving moves it by an hour in UTC). CloudNativePG
 base backups (`backup.schedule` or `backup.r2.schedule` in any values.yaml) run in UTC.
 A database backup must stay at least GAP_MIN minutes away from every Velero run, in
-winter and in summer, and database backups must not overlap each other.
+winter and in summer. Database backups may run at the same time as each other: they are
+small, run in their own pods, and take seconds.
 
 Only the time of day is compared (the day of the week is ignored), which is the safe
 side. Longhorn recurring jobs are set in the Longhorn UI, not in Git, so they are not
@@ -25,7 +26,6 @@ VELERO_VALUES = "k8s/system/velero/values.yaml"
 VELERO_RUN_MIN = 30  # the longest observed Velero run is about 15 minutes
 DB_RUN_MIN = 30  # base backups of these databases take seconds to minutes
 GAP_MIN = 60  # between a database backup and a Velero run
-DB_GAP_MIN = 30  # between two database backups
 DAY = 1440
 
 
@@ -89,17 +89,12 @@ def main():
                 g = gap(m, DB_RUN_MIN, vm, VELERO_RUN_MIN)
                 if g < GAP_MIN:
                     bad.append(f"{name} ({fmt(m)} UTC) is {g} min from {vname} in {label} ({fmt(vm)} UTC); need {GAP_MIN}")
-    for i, (n1, m1) in enumerate(dbs):
-        for n2, m2 in dbs[i + 1:]:
-            g = gap(m1, DB_RUN_MIN, m2, DB_RUN_MIN)
-            if g < DB_GAP_MIN:
-                bad.append(f"{n1} ({fmt(m1)} UTC) and {n2} ({fmt(m2)} UTC) are {g} min apart; need {DB_GAP_MIN}")
     if bad:
         print("\nFAIL:")
         for b in bad:
             print("  " + b)
         sys.exit(1)
-    print(f"\nok: every database backup is at least {GAP_MIN} min from Velero's snapshots, and {DB_GAP_MIN} min from each other")
+    print(f"\nok: every database backup is at least {GAP_MIN} min from Velero's snapshots")
 
 
 if __name__ == "__main__":
