@@ -12,23 +12,6 @@ spec:
     initdb:
       database: hindsight
       owner: app
-      # One-time copy from the old Postgres. It ran when this cluster was first
-      # created; later changes here are ignored. Removed with the old Postgres.
-      import:
-        type: microservice
-        databases:
-          - hindsight
-        source:
-          externalCluster: old-postgres
-  externalClusters:
-    - name: old-postgres
-      connectionParameters:
-        host: hindsight-postgresql
-        user: hindsight
-        dbname: hindsight
-      password:
-        name: hindsight-secrets
-        key: POSTGRES_PASSWORD
   # The chart builds the database URL itself and can only read POSTGRES_PASSWORD from
   # hindsight-secrets, so the `app` user gets that same password (from Infisical) instead
   # of a generated one.
