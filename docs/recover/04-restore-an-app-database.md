@@ -43,7 +43,7 @@ The restore reads the credentials from the app's Secret `<app>-secrets`
 |---|---|---|
 | `kubectl` points at the real cluster | `kubectl config current-context` prints `k3s-ansible` | Run `make kubeconfig`, then check again |
 | The app has a database backup of its own | `kubectl get objectstores.barmancloud.cnpg.io -n <app>` lists `<app>-r2` | The database has no backup. Restore its volume instead (step 6 of [Recover the cluster](01-recover-the-cluster.md)) |
-| A base backup has finished | `kubectl get cluster <app>-database -n <app> -o jsonpath='{.status.firstRecoverabilityPoint}'` prints a timestamp | Nothing can be restored yet. Wait for the first scheduled backup |
+| A base backup has finished | `make backup-status` shows a time under `EARLIEST` for the database | Nothing can be restored yet. Wait for the first scheduled backup, or take one (see [What is backed up](02-what-is-backed-up.md)) |
 | The target time is inside the recovery window | See "Recovery window" | Choose a time inside it |
 | The app's R2 keys are in Infisical | `kubectl get secret <app>-secrets -n <app>` exists | See [Fix Infisical authentication errors](../operate/04-infisical-auth-errors.md) |
 
@@ -52,11 +52,13 @@ The restore reads the credentials from the app's Secret `<app>-secrets`
 
 ## Recovery window
 
-You can restore to any moment from the **first recoverability point** to now:
+You can restore to any moment from the **first recoverability point** to the last
+WAL file that reached R2. `make backup-status` prints both for every database, under
+`EARLIEST` and `NEWEST`. The same values for one database, from its `ObjectStore`
+(the Barman plugin keeps them there, not on the Cluster):
 
 ```bash
-kubectl get cluster <app>-database -n <app> \
-  -o jsonpath='first={.status.firstRecoverabilityPoint}{"\n"}last={.status.lastSuccessfulBackup}{"\n"}'
+kubectl get objectstore <app>-r2 -n <app> -o "jsonpath=first={.status.serverRecoveryWindow['<app>-database'].firstRecoverabilityPoint}{\"\\n\"}last={.status.serverRecoveryWindow['<app>-database'].lastSuccessfulBackupTime}{\"\\n\"}"
 ```
 
 The window is as long as the app's `backup.r2.retention` in its `values.yaml`.
