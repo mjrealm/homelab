@@ -2,9 +2,6 @@
 app-template:
   controllers:
     main:
-      # Stopped while the new database imports from the old one. Set back to 1 in the
-      # cut-over PR.
-      replicas: 0
       strategy: Recreate
       annotations:
         secrets.infisical.com/auto-reload: "true"
@@ -28,6 +25,12 @@ app-template:
             PORT: "3000"
             REDIS_URL: "redis://outline-redis:6379"
             PGSSLMODE: "disable"
+            # CloudNativePG creates this Secret; `uri` is the full connection string.
+            DATABASE_URL:
+              valueFrom:
+                secretKeyRef:
+                  name: outline-database-app
+                  key: uri
             FORCE_HTTPS: "false"
             OIDC_AUTH_URI: https://pocket.mdeleon.dev/authorize
             OIDC_TOKEN_URI: https://pocket.mdeleon.dev/api/oidc/token

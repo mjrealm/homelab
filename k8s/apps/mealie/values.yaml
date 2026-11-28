@@ -2,9 +2,6 @@
 app-template:
   controllers:
     main:
-      # Stopped while the new database imports from the old one. Set back to 1 in the
-      # cut-over PR.
-      replicas: 0
       strategy: Recreate
       annotations:
         secrets.infisical.com/auto-reload: "true"
@@ -23,10 +20,21 @@ app-template:
             PGID: "1000"
             POSTGRES_DB: "mealie"
             POSTGRES_PORT: "5432"
-            POSTGRES_SERVER: "mealie-postgres"
+            POSTGRES_SERVER: "mealie-database-rw"
             TZ: "America/Los_Angeles"
             WEB_CONCURRENCY: "1"
-            POSTGRES_USER: "mealie"
+            # CloudNativePG creates this Secret for the database owner. These explicit
+            # variables take precedence over the same names in mealie-secrets (envFrom).
+            POSTGRES_USER:
+              valueFrom:
+                secretKeyRef:
+                  name: mealie-database-app
+                  key: username
+            POSTGRES_PASSWORD:
+              valueFrom:
+                secretKeyRef:
+                  name: mealie-database-app
+                  key: password
             OIDC_AUTH_ENABLED: "True"
             OIDC_SIGNUP_ENABLED: "False"
             OIDC_CONFIGURATION_URL: "https://pocket.mdeleon.dev/.well-known/openid-configuration"
