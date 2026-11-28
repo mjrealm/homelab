@@ -12,23 +12,6 @@ spec:
     initdb:
       database: paperless
       owner: app
-      # One-time copy from the old Postgres Deployment. It runs only when this
-      # cluster is first created; later changes here are ignored.
-      import:
-        type: microservice
-        databases:
-          - paperless
-        source:
-          externalCluster: old-postgres
-  externalClusters:
-    - name: old-postgres
-      connectionParameters:
-        host: paperless-ngx-postgres
-        user: admin
-        dbname: paperless
-      password:
-        name: paperless-ngx-secrets
-        key: POSTGRES_PASSWORD
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
