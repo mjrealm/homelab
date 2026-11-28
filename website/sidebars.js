@@ -38,6 +38,7 @@ const sidebars = {
         'operate/add-app-secrets',
         'operate/infisical-auth-errors',
         'operate/test-cluster',
+        'operate/make-commands',
       ],
     },
   ],

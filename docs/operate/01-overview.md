@@ -39,6 +39,8 @@ never read a password manager themselves.
 
 ## Other commands
 
+Every `make` command, with what it does and what to expect, is on the [Make commands cheatsheet](06-make-commands.md).
+
 | Command | What it does |
 |---|---|
 | `make infisical-setup` | New Infisical: creates the admin, the `dr-admin` identity, the projects and the stack identities through the API. See [Set up Infisical](../build/02-infisical-setup.md). |
