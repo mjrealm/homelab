@@ -301,28 +301,50 @@ reachable first.
    ```
 
    Expect a list such as `velero-daily-backup-20261126030154  Completed`. The
-   `velero-biweekly-backup-*` backups include every namespace. The
-   `velero-daily-backup-*` backups include only `paperless-ngx`, `immich`,
-   `mealie`, `hermes`, `hindsight`, `outline` and `infisical`. If the list is
-   empty, wait two minutes for Velero to sync the bucket and run it again.
+   `velero-biweekly-backup-*` and `velero-monthly-backup-*` backups include every
+   namespace. The `velero-daily-backup-*` backups include only the namespaces under
+   `daily-backup` in `k8s/system/velero/values.yaml`, and they are newer. If the
+   list is empty, wait two minutes for Velero to sync the bucket and run it again.
 
-4. Pick the newest `Completed` backup with the namespaces you need, and restore
-   it. Replace `<backup-name>`:
+4. Work out which namespaces to restore from which backup. Run this from the
+   repository root. It lists every namespace of the `apps`, `platform` and `ai`
+   stacks (each directory is a namespace), split into the ones the newest daily
+   backup holds and the rest:
 
    ```bash
-   velero restore create --from-backup <backup-name> --include-namespaces paperless-ngx,immich,mealie,hermes,hindsight,outline
+   DAILY=$(.venv/bin/python -c "import yaml; print('\n'.join(yaml.safe_load(open('k8s/system/velero/values.yaml'))['velero']['schedules']['daily-backup']['template']['includedNamespaces']))" | grep -v '^infisical$' | sort)
+   ALL=$(ls -d k8s/apps/*/ k8s/platform/*/ k8s/ai/*/ | xargs -n1 basename | sort)
+   REST=$(comm -23 <(echo "$ALL") <(echo "$DAILY"))
+   echo "daily: $(echo $DAILY)"; echo "rest:  $(echo $REST)"
    ```
 
-   Do not include `infisical` (it was already restored in step 3), `argocd`, or
-   any `system` namespace.
+   Expect two lines of namespace names. Every app you run appears on exactly one of
+   them. `infisical` is left out on purpose: it was restored in step 3.
 
-5. Watch the restore until the phase is `Completed`:
+5. Restore the daily namespaces from the newest `Completed` daily backup, and the
+   rest from the newest `Completed` biweekly (or monthly) backup. Replace the two
+   backup names:
+
+   ```bash
+   velero restore create --from-backup <daily-backup-name> --include-namespaces "$(echo $DAILY | tr ' ' ',')"
+   velero restore create --from-backup <biweekly-backup-name> --include-namespaces "$(echo $REST | tr ' ' ',')"
+   ```
+
+   Do not include `argocd`, `infisical` or any `system` namespace. Data in the rest
+   namespaces is as old as that backup, up to a few days.
+
+   A database that has its own R2 backup (see
+   [What is backed up](02-what-is-backed-up.md)) comes back here as a volume copy
+   and is crash-consistent. To restore one to an exact time instead, use
+   [Restore an app's database](04-restore-an-app-database.md) after step 7.
+
+6. Watch both restores until the phase is `Completed`:
 
    ```bash
    velero restore get
    ```
 
-6. Check the volumes are bound. Large volumes take time to restore from the NAS,
+7. Check the volumes are bound. Large volumes take time to restore from the NAS,
    so this can take an hour:
 
    ```bash
