@@ -16,3 +16,6 @@ website/build
 website/.docusaurus
 .test
 __pycache__/
+
+# Archives
+*.zip
