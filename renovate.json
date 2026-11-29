@@ -45,6 +45,13 @@
       "schedule": ["* 0-4 15-21 2,5,8,11 *"]
     },
     {
+      "description": "Gotenberg 9 dropped the /forms/pdfengines/merge route that Paperless-ngx calls (404 when consuming emails). Stay on 8.x until Paperless supports 9.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["gotenberg/gotenberg"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "A PostgreSQL major version is a planned migration, not a tag bump",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql"],
