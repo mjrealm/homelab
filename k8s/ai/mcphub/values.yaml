@@ -13,6 +13,7 @@ app-template:
             hostnames:
               - wardrowbe-mcp.mdeleon.dev
               - trek.mdeleon.dev
+              - kept.mdeleon.dev
       containers:
         main:
           nameOverride: mcphub
