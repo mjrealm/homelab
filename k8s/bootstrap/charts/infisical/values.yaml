@@ -12,7 +12,9 @@ fakeSecretStore:
   data: {} # ENCRYPTION_KEY, AUTH_SECRET, REDIS_PASSWORD
 
 database:
-  image: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
+  # Pinned on purpose: the version changes only when the Renovate pull request for this image
+  # is merged (or this tag is edited by hand).
+  image: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
   size: 5Gi
 
 backup:
