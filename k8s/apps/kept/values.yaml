@@ -1,0 +1,69 @@
+---
+app-template:
+  controllers:
+    kept:
+      strategy: Recreate
+      annotations:
+        secrets.infisical.com/auto-reload: "true"
+      pod:
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          runAsNonRoot: true
+          fsGroup: 1000
+          fsGroupChangePolicy: OnRootMismatch
+      containers:
+        kept:
+          image:
+            repository: ghcr.io/ericerkz/kept
+            tag: 1.9.8
+          env:
+            NODE_ENV: production
+            PORT: "6767"
+            SQLITE_PATH: /app/data/kept.sqlite
+            BASE_URL: https://kept.mdeleon.dev
+            KEPT_OIDC_ISSUER: https://pocket.mdeleon.dev
+            KEPT_OIDC_NAME: Pocket ID
+          envFrom:
+            - secretRef:
+                name: kept-secrets
+  service:
+    kept:
+      controller: kept
+      ports:
+        http:
+          port: 6767
+
+  ingress:
+    kept:
+      enabled: true
+      className: traefik
+      annotations:
+        cert-manager.io/cluster-issuer: letsencrypt-prod
+        gethomepage.dev/enabled: "true"
+        gethomepage.dev/name: Kept
+        gethomepage.dev/description: Google Keep-style notes
+        gethomepage.dev/group: Knowledge
+        gethomepage.dev/icon: https://raw.githubusercontent.com/ericerkz/kept/master/src/assets/images/kept-icon-192.png
+        gethomepage.dev/weight: "10"
+      hosts:
+        - host: &kept kept.mdeleon.dev
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                identifier: kept
+                port: http
+      tls:
+        - secretName: kept-tls-cert
+          hosts:
+            - *kept
+
+  persistence:
+    data:
+      enabled: true
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      size: 10Gi
+      globalMounts:
+        - path: /app/data

@@ -1,0 +1,74 @@
+---
+app-template:
+  controllers:
+    posterizarr:
+      strategy: Recreate
+      pod:
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          runAsNonRoot: true
+          fsGroup: 1000
+          fsGroupChangePolicy: OnRootMismatch
+      containers:
+        posterizarr:
+          image:
+            repository: ghcr.io/fscorrupt/posterizarr
+            tag: 4.0.3
+          env:
+            TZ: America/Los_Angeles
+            TERM: xterm
+            # The schedule is set in the web UI scheduler.
+            RUN_TIME: disabled
+  service:
+    posterizarr:
+      controller: posterizarr
+      ports:
+        http:
+          port: 8000
+
+  ingress:
+    posterizarr:
+      enabled: true
+      className: traefik
+      annotations:
+        cert-manager.io/cluster-issuer: letsencrypt-prod
+        gethomepage.dev/enabled: "true"
+        gethomepage.dev/name: Posterizarr
+        gethomepage.dev/description: Automated poster and artwork maker for Plex
+        gethomepage.dev/group: Media Tools
+        gethomepage.dev/icon: sh-posterizarr.png
+        gethomepage.dev/weight: "10"
+      hosts:
+        - host: &posterizarr posterizarr.mdeleon.dev
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                identifier: posterizarr
+                port: http
+      tls:
+        - secretName: posterizarr-tls-cert
+          hosts:
+            - *posterizarr
+
+  persistence:
+    config:
+      enabled: true
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      size: 2Gi
+      globalMounts:
+        - path: /config
+    assets:
+      enabled: true
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      size: 10Gi
+      globalMounts:
+        - path: /assets
+          subPath: assets
+        - path: /assetsbackup
+          subPath: assetsbackup
+        - path: /manualassets
+          subPath: manualassets
