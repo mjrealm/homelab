@@ -39,6 +39,9 @@ litellm-helm:
       # Don't allow UI login with UI_USERNAME/UI_PASSWORD or the master key.
       # Admins sign in with their own account (or SSO) instead.
       disable_env_credential_login: true
+    # Send a trace of every model call to Phoenix. PHOENIX_API_KEY comes from litellm-secrets.
+    litellm_settings:
+      callbacks: ["arize_phoenix"]
 
   envVars:
     PROXY_BASE_URL: https://litellm.mdeleon.dev
@@ -55,6 +58,9 @@ litellm-helm:
     GENERIC_USER_DISPLAY_NAME_ATTRIBUTE: name
     AUTO_REDIRECT_UI_LOGIN_TO_SSO: "true"
     STORE_MODEL_IN_DB: "true"
+    # Phoenix (k8s/ai/phoenix) collects the traces; the Service is phoenix-svc in the phoenix namespace.
+    PHOENIX_COLLECTOR_HTTP_ENDPOINT: http://phoenix-svc.phoenix.svc:6006/v1/traces
+    PHOENIX_PROJECT_NAME: litellm
 
   ingress:
     enabled: true
