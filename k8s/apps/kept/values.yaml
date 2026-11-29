@@ -27,12 +27,78 @@ app-template:
           envFrom:
             - secretRef:
                 name: kept-secrets
+    # Kept's own MCP server (stdio only upstream), served over HTTP for in-cluster
+    # clients. Calls Kept's API on the service name with the local MCP token.
+    mcp:
+      strategy: Recreate
+      annotations:
+        secrets.infisical.com/auto-reload: "true"
+        reloader.stakater.com/auto: "true"
+      pod:
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          runAsNonRoot: true
+      containers:
+        mcp:
+          image:
+            repository: ghcr.io/ericerkz/kept
+            tag: 1.9.8
+          workingDir: /app
+          command: ["node", "mcp/http.mjs"]
+          env:
+            KEPT_BASE_URL: http://kept.kept.svc:6767
+            KEPT_MCP_TOKEN:
+              valueFrom:
+                secretKeyRef:
+                  name: kept-secrets
+                  key: KEPT_MCP_TOKEN
+          probes:
+            liveness: &mcp-probe
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /healthz
+                  port: 8080
+            readiness: *mcp-probe
+  configMaps:
+    mcp:
+      data:
+        http.mjs: |
+          import http from 'node:http';
+          import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+          import { KeptClient, loadKeptConfig } from './kept-client.mjs';
+          import { createKeptMcpServer } from './server.mjs';
+
+          const client = new KeptClient(loadKeptConfig());
+
+          http.createServer(async (req, res) => {
+            if (req.url === '/healthz') return res.end('ok');
+            if (req.url !== '/mcp') { res.statusCode = 404; return res.end(); }
+            const server = createKeptMcpServer(client);
+            const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+            res.on('close', () => { transport.close(); server.close(); });
+            try {
+              await server.connect(transport);
+              await transport.handleRequest(req, res);
+            } catch (error) {
+              console.error(error);
+              if (!res.headersSent) { res.statusCode = 500; res.end(); }
+            }
+          }).listen(8080);
+
   service:
     kept:
       controller: kept
       ports:
         http:
           port: 6767
+    mcp:
+      controller: mcp
+      ports:
+        http:
+          port: 8080
 
   ingress:
     kept:
@@ -65,5 +131,17 @@ app-template:
       type: persistentVolumeClaim
       accessMode: ReadWriteOnce
       size: 10Gi
-      globalMounts:
-        - path: /app/data
+      advancedMounts:
+        kept:
+          kept:
+            - path: /app/data
+    mcp:
+      enabled: true
+      type: configMap
+      identifier: mcp
+      advancedMounts:
+        mcp:
+          mcp:
+            - path: /app/mcp/http.mjs
+              subPath: http.mjs
+              readOnly: true
