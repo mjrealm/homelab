@@ -44,7 +44,7 @@ app-template:
         gethomepage.dev/name: Kept
         gethomepage.dev/description: Google Keep-style notes
         gethomepage.dev/group: Knowledge
-        gethomepage.dev/icon: https://raw.githubusercontent.com/ericerkz/kept/master/src/assets/images/kept-icon-192.png
+        gethomepage.dev/icon: sh-kept-notes.png
         gethomepage.dev/weight: "10"
       hosts:
         - host: &kept kept.mdeleon.dev
