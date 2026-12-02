@@ -1,4 +1,4 @@
-ansible==15.0.0
+ansible==15.1.0
 kubernetes==37.0.3
 pre-commit==4.7.0
 pyyaml==6.0.4
