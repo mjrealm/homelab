@@ -35,6 +35,9 @@ app-template:
             REDIS_URL: redis://sure-redis:6379/1
             OIDC_ISSUER: https://pocket.mdeleon.dev
             OIDC_REDIRECT_URI: https://sure.mdeleon.dev/auth/openid_connect/callback
+            # SSO only: hide the email/password form. Super admins keep a local login as a break-glass.
+            AUTH_LOCAL_LOGIN_ENABLED: "false"
+            AUTH_LOCAL_ADMIN_OVERRIDE_ENABLED: "true"
             # Chat is delegated to a Hermes profile; Hermes calls back via /mcp.
             # EXTERNAL_ASSISTANT_URL (it contains the profile name) comes from Infisical.
             ASSISTANT_TYPE: external
