@@ -11,23 +11,6 @@ spec:
     initdb:
       database: pocketid
       owner: app
-      # One-time copy from the old Postgres 16 Deployment. It runs only when this
-      # cluster is first created; later changes here are ignored.
-      import:
-        type: microservice
-        databases:
-          - pocketid
-        source:
-          externalCluster: old-postgres
-  externalClusters:
-    - name: old-postgres
-      connectionParameters:
-        host: pocket-id-postgres
-        user: postgres
-        dbname: pocketid
-      password:
-        name: pocket-id-secrets
-        key: POSTGRES_PASSWORD
   imageName: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie
   plugins:
     - name: barman-cloud.cloudnative-pg.io
