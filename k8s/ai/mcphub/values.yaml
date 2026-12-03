@@ -101,3 +101,10 @@ backup:
     endpointURL: https://683d43af18913fe58dc1c66b52e4a027.r2.cloudflarestorage.com
     retention: 3d
     schedule: "0 0 2 * * 0"  # UTC, Sundays, outside the Velero window. Run: make check-backups
+
+# PostgreSQL for this app (CloudNativePG). The version is pinned on purpose: it changes only
+# when you merge the Renovate pull request for this image (or edit the tag by hand).
+database:
+  image:
+    repository: ghcr.io/cloudnative-pg/postgresql
+    tag: 18.7-standard-trixie
