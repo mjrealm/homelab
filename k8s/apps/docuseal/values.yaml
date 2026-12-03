@@ -10,7 +10,7 @@ app-template:
           nameOverride: docuseal
           image:
             repository: docuseal/docuseal
-            tag: 3.3.8
+            tag: 3.4.1
           env:
             # CloudNativePG creates this Secret; `uri` is the full connection string.
             DATABASE_URL:
