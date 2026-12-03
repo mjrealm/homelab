@@ -26,7 +26,7 @@ app-template:
           nameOverride: adguard-primary
           image:
             repository: adguard/adguardhome
-            tag: v1.0.0
+            tag: v1.0.1
           probes:
             liveness:
               enabled: false
@@ -59,7 +59,7 @@ app-template:
           nameOverride: adguard-secondary
           image:
             repository: adguard/adguardhome
-            tag: v1.0.0
+            tag: v1.0.1
           probes:
             liveness:
               enabled: false
