@@ -61,8 +61,8 @@ app-template:
             OIDC_ISSUER_URL: https://pocket.mdeleon.dev
             TRUSTED_PROXY_COUNT: "1"
             AI_BASE_URL: http://litellm.litellm.svc:4000/v1
-            AI_VISION_MODEL: qwen3.8:fast
-            AI_TEXT_MODEL: qwen3.8:fast
+            AI_VISION_MODEL: vision-fast
+            AI_TEXT_MODEL: chat-fast
           envFrom: &backend-env-from
             - secretRef:
                 name: wardrowbe-secrets
