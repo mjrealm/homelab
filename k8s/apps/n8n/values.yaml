@@ -15,7 +15,7 @@ app-template:
           nameOverride: n8n
           image:
             repository: docker.n8n.io/n8nio/n8n
-            tag: "3.5.2"
+            tag: "3.5.3"
           env:
             TZ: "America/Los_Angeles"
             GENERIC_TIMEZONE: "America/Los_Angeles"
