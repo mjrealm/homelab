@@ -16,7 +16,7 @@ app-template:
         kept:
           image:
             repository: ghcr.io/ericerkz/kept
-            tag: 1.9.8
+            tag: 1.9.9
           env:
             NODE_ENV: production
             PORT: "6767"
