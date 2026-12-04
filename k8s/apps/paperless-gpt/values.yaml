@@ -17,11 +17,11 @@ app-template:
             PAPERLESS_BASE_URL: "http://paperless-ngx-paperless.paperless-ngx.svc:8000"
             PAPERLESS_PUBLIC_URL: https://paperless.mdeleon.dev
             LLM_PROVIDER: openai
-            LLM_MODEL: "qwen3.8:fast"
+            LLM_MODEL: "chat-fast"
             OPENAI_BASE_URL: "http://litellm.litellm.svc:4000/v1"
             OCR_PROVIDER: llm
             VISION_LLM_PROVIDER: openai
-            VISION_LLM_MODEL: GLM-OCR-bf16
+            VISION_LLM_MODEL: ocr
             OCR_PROCESS_MODE: image
             PDF_SKIP_EXISTING_OCR: "false"
             PDF_OCR_TAGGING: "true"

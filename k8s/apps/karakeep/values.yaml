@@ -25,8 +25,8 @@ app-template:
           env:
             KARAKEEP_VERSION: release
             OPENAI_BASE_URL: "http://litellm.litellm.svc:4000/v1"
-            INFERENCE_TEXT_MODEL: "qwen3.8:fast"
-            INFERENCE_IMAGE_MODEL: "qwen3.8:fast"
+            INFERENCE_TEXT_MODEL: "chat-fast"
+            INFERENCE_IMAGE_MODEL: "vision-fast"
             MEILI_ADDR: "http://karakeep-meilisearch:7700"
             NEXTAUTH_URL: https://karakeep.mdeleon.dev
             DATA_DIR: /data

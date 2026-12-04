@@ -53,7 +53,7 @@ Target endpoint: LiteLLM, OpenAI-compatible at `http://litellm.litellm.svc:4000/
 | paperless-starfruit | `k8s/apps/` | Configured in the app's web UI, not env vars. Nothing in the repo. Set the OpenAI-compatible base URL and model in the UI. | Metadata and OCR |
 | trek | `k8s/apps/` | Configured in the app's admin UI (Admin > Addons > AI Parsing), not env vars. Nothing in the repo. Set the OpenAI provider, base URL, and key in the UI. | AI Parsing (fallback for booking imports) |
 
-Model names for hermes and hindsight are Infisical keys, so you can change them without a commit; the pod restarts for hermes and needs a manual restart for hindsight. When changing a model name, check that the name exists in LiteLLM. Names are case-sensitive, so `qwen3.8:fast` and `Qwen3.8:fast` are different.
+Apps name a LiteLLM **alias**, never a backend model. The aliases are `chat-fast` (text), `vision-fast` (image input) and `ocr` (document OCR). To switch a model, change the alias target in the LiteLLM admin UI (stored in Postgres): no commit, no Infisical edit and no restart. Add a new alias only for a new role, in lowercase, named after the role and not the model or vendor. Set hermes and hindsight model keys in Infisical to an alias too (hermes restarts on a key change; hindsight needs a manual restart). Before using a name, check that it exists in LiteLLM. Names are case-sensitive.
 
 ## Setup commands
 

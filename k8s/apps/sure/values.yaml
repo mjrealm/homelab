@@ -43,7 +43,7 @@ app-template:
             ASSISTANT_TYPE: external
             # Categorization and merchant detection still use an LLM provider (LiteLLM).
             OPENAI_URI_BASE: http://litellm.litellm.svc:4000/v1
-            OPENAI_MODEL: qwen3.8:fast
+            OPENAI_MODEL: chat-fast
           envFrom: &env-from
             - secretRef:
                 name: sure-secrets

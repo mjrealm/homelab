@@ -42,7 +42,7 @@ app-template:
             OIDC_AUTO_REDIRECT: "True"
             OIDC_REMEMBER_ME: "False"
             OPENAI_BASE_URL: "http://litellm.litellm.svc:4000/v1"
-            OPENAI_MODEL: "qwen3.8:fast"
+            OPENAI_MODEL: "chat-fast"
           envFrom:
             - secretRef:
                 name: mealie-secrets
