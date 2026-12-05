@@ -14,7 +14,7 @@ app-template:
         posterizarr:
           image:
             repository: ghcr.io/fscorrupt/posterizarr
-            tag: 4.0.6
+            tag: 4.0.8
           env:
             TZ: America/Los_Angeles
             TERM: xterm
