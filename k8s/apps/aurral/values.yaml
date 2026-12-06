@@ -14,7 +14,7 @@ app-template:
         aurral:
           image:
             repository: ghcr.io/lklynet/aurral
-            tag: 3.2.0
+            tag: 3.3.0
           env:
             TZ: America/Los_Angeles
   service:
