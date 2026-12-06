@@ -1,0 +1,75 @@
+---
+app-template:
+  controllers:
+    kavita:
+      strategy: Recreate
+      containers:
+        kavita:
+          image:
+            repository: jvmilazz0/kavita
+            tag: 0.9.1
+          env:
+            TZ: America/Los_Angeles
+          probes:
+            liveness:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /api/health
+                  port: 5000
+            readiness:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /api/health
+                  port: 5000
+  service:
+    kavita:
+      controller: kavita
+      ports:
+        http:
+          port: 5000
+
+  ingress:
+    kavita:
+      enabled: true
+      className: traefik
+      annotations:
+        cert-manager.io/cluster-issuer: letsencrypt-prod
+        gethomepage.dev/enabled: "true"
+        gethomepage.dev/name: Kavita
+        gethomepage.dev/description: Manga, comics and book reader
+        gethomepage.dev/group: Media Tools
+        gethomepage.dev/icon: sh-kavita.png
+        gethomepage.dev/weight: "30"
+      hosts:
+        - host: &kavita kavita.mdeleon.dev
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                identifier: kavita
+                port: http
+      tls:
+        - secretName: kavita-tls-cert
+          hosts:
+            - *kavita
+
+  persistence:
+    config:
+      enabled: true
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      size: 5Gi
+      globalMounts:
+        - path: /kavita/config
+    books:
+      enabled: true
+      type: nfs
+      server: 192.168.1.200
+      path: /volume1/media/books
+      globalMounts:
+        - path: /books
+          readOnly: true
