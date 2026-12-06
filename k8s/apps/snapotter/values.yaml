@@ -9,7 +9,7 @@ app-template:
         app:
           image:
             repository: snapotter/snapotter
-            tag: 2.3.0
+            tag: 2.4.0
           env:
             AUTH_ENABLED: "false"
             DEFAULT_USERNAME: admin
