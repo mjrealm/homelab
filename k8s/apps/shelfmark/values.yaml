@@ -12,8 +12,6 @@ app-template:
             TZ: America/Los_Angeles
             PUID: "1000"
             PGID: "1000"
-            # First start only: no login. Create a local admin, then set OIDC in Settings > Security.
-            AUTH_METHOD: none
           probes:
             liveness:
               enabled: true
