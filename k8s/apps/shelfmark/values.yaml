@@ -1,0 +1,84 @@
+---
+app-template:
+  controllers:
+    shelfmark:
+      strategy: Recreate
+      annotations:
+        secrets.infisical.com/auto-reload: "true"
+      containers:
+        shelfmark:
+          image:
+            repository: ghcr.io/calibrain/shelfmark
+            tag: v1.8.0
+          env:
+            TZ: America/Los_Angeles
+            PUID: "1000"
+            PGID: "1000"
+            AUTH_METHOD: oidc
+            OIDC_DISCOVERY_URL: https://pocket.mdeleon.dev/.well-known/openid-configuration
+            OIDC_BUTTON_LABEL: Pocket ID
+          envFrom:
+            - secretRef:
+                name: shelfmark-secrets
+          probes:
+            liveness:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /
+                  port: 8084
+            readiness:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /
+                  port: 8084
+  service:
+    shelfmark:
+      controller: shelfmark
+      ports:
+        http:
+          port: 8084
+
+  ingress:
+    shelfmark:
+      enabled: true
+      className: traefik
+      annotations:
+        cert-manager.io/cluster-issuer: letsencrypt-prod
+        gethomepage.dev/enabled: "true"
+        gethomepage.dev/name: Shelfmark
+        gethomepage.dev/description: Book search and downloads
+        gethomepage.dev/group: Media Tools
+        gethomepage.dev/icon: sh-shelfmark.png
+        gethomepage.dev/weight: "31"
+      hosts:
+        - host: &shelfmark shelfmark.mdeleon.dev
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                identifier: shelfmark
+                port: http
+      tls:
+        - secretName: shelfmark-tls-cert
+          hosts:
+            - *shelfmark
+
+  persistence:
+    config:
+      enabled: true
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      size: 2Gi
+      globalMounts:
+        - path: /config
+    books:
+      enabled: true
+      type: nfs
+      server: 192.168.1.200
+      path: /volume1/media/books
+      globalMounts:
+        - path: /books
