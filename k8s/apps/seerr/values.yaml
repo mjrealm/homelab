@@ -46,7 +46,7 @@ app-template:
         overseerr-mcp:
           image:
             repository: ghcr.io/jhomen368/overseerr-mcp
-            tag: 2.3.1
+            tag: 2.3.2
           env:
             TZ: America/Los_Angeles
             HTTP_MODE: "true"
