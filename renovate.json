@@ -15,16 +15,6 @@
       "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(.*)?$"
     },
     {
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["homebridge/homebridge"],
-      "versioning": "regex:^(?<major>\\d+)-(?<minor>\\d+)-(?<patch>\\d+)$"
-    },
-    {
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["bentopdf/bentopdf"],
-      "dependencyDashboardApproval": true
-    },
-    {
       "description": "Automerge patch updates",
       "matchUpdateTypes": ["patch"],
       "automerge": true
@@ -32,7 +22,7 @@
     {
       "description": "Automerge minor updates",
       "matchUpdateTypes": ["minor"],
-      "matchPackageNames": ["!/.*paperless-ngx/", "!/.*pocket-id/", "!/.*oauth2-proxy/", "!/.*argo-cd/", "!/.*adguardhome/", "!/.*mealie/", "!/.*outline/", "!/.*meilisearch/", "!/.*gotenberg/"],
+      "matchPackageNames": ["!/.*paperless-ngx/", "!/.*pocket-id/", "!/.*oauth2-proxy/", "!/.*argo-cd/", "!/.*adguardhome/", "!/.*mealie/", "!/.*outline/", "!/.*meilisearch/", "!/.*gotenberg/", "!/.*cilium/", "!/.*longhorn/", "!/^cert-manager$/", "!/^cloudnative-pg$/", "!/^plugin-barman-cloud$/", "!/^external-secrets$/", "!/^infisical-standalone$/", "!/^secrets-operator$/", "!/^velero$/", "!/^metallb$/", "!/^kured$/", "!/rancher\\/k3s-upgrade/"],
       "automerge": true
     },
     {
