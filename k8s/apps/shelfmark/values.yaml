@@ -17,6 +17,9 @@ app-template:
             AUTH_METHOD: oidc
             OIDC_DISCOVERY_URL: https://pocket.mdeleon.dev/.well-known/openid-configuration
             OIDC_BUTTON_LABEL: Pocket ID
+            OIDC_ADMIN_GROUP: shelfmark-admins
+            SOCKETIO_ALLOWED_ORIGINS: https://shelfmark.mdeleon.dev
+            SESSION_COOKIE_SECURE: "true"
           envFrom:
             - secretRef:
                 name: shelfmark-secrets
