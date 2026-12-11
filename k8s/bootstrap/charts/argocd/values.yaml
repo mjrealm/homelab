@@ -85,7 +85,7 @@ app-template:
                   key: MCP_AUTH_TOKEN
           image:
             repository: ghcr.io/argoproj-labs/mcp-for-argocd
-            tag: "0.9.0"
+            tag: "v0.9.1"
 
   service:
     mcp-server:
