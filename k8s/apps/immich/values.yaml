@@ -8,7 +8,7 @@ app-template:
         main:
           image:
             repository: salvoxia/immich-folder-album-creator
-            tag: 2.0.3
+            tag: 2.1.0
           env:
             API_URL: http://immich-server.immich.svc:2283/api
             ROOT_PATH: "/external-photos/"
