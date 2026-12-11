@@ -49,6 +49,9 @@ app-template:
             tag: v1.60.1
           env:
             MEILI_NO_ANALYTICS: "true"
+            # Upgrade an older database on startup. Needed once after the Velero restore
+            # brought back a v1.50.0 index. Remove it after the pod runs.
+            MEILI_UPGRADE_DB: "true"
             MEILI_MASTER_KEY:
               valueFrom:
                 secretKeyRef:
