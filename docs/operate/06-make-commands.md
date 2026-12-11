@@ -40,6 +40,7 @@ come from it. Do not run `ansible-playbook` directly.
 | Check backups don't overlap | `make check-backups` | No |
 | See how recent each restore can be | `make backup-status` | No |
 | Take a database backup now | `make db-backup APP=<app>` | Adds a one-off backup object, outside Git |
+| Restore one app's volumes from Velero | `make restore-app APP=<app>` | Adds a one-off restore object, outside Git |
 | Check a change does not rename or delete a volume | `make check-pvcs` | No |
 | Build the nodes and k3s | `make metal` | Yes (nodes) |
 | Install everything on a new cluster | `make bootstrap` | Yes (new cluster only) |
@@ -167,6 +168,43 @@ make db-backup APP=hindsight
 - **If it prints `failed:` or `still ... after 15 minutes`:** it prints the reason or
   the command to read it. A common cause is missing R2 keys. See
   [Fix Infisical authentication errors](04-infisical-auth-errors.md).
+
+### `make restore-app APP=<app>`
+
+Restores one app's namespace, with its volumes, from a Velero backup. `<app>` is the
+app's name, the same as its namespace and its folder under `k8s/`, for example
+`karakeep`. Use it when an app lost its data. It needs `kubectl` pointed at
+`k3s-ansible` and the Longhorn backups on the NAS. The restore is as old as the backup,
+so anything written after the backup is lost. A database that has its own backup is
+restored separately: [Restore an app's database](../recover/04-restore-an-app-database.md).
+
+Velero skips objects that already exist, so the app's namespace must be gone first.
+Do these in order:
+
+1. **Choose the backup.** In Terminal, run `make restore-app APP=<app> ARGS=--list`.
+   Expect the Completed backups that include the app, newest first. Skip this to use
+   the newest one.
+2. **Remove the app.** Open a pull request that deletes `k8s/<stack>/<app>` and merge
+   it. Argo CD then deletes the namespace and its current volumes. Wait until
+   `kubectl get ns <app>` says `NotFound`.
+3. **Restore.** Run `make restore-app APP=<app>`, or add `BACKUP=<name>` for an older
+   backup. It prints the app, the backup and its age, then asks you to type the app's
+   name. Use `ARGS=--dry-run` to see that without changing anything, or `ARGS=--yes` to
+   skip the question.
+4. **Check.** Expect `Completed`, then a table of the app's volumes with status
+   `Bound`. Longhorn fills each volume from the NAS, which can take a while for large
+   volumes.
+5. **Put the app back.** Open a pull request that reverts step 2. Argo CD takes over
+   the restored objects.
+
+- **If it prints `namespace '<app>' still exists`:** step 2 is not finished. Wait for
+  the namespace to go, or check that the removal pull request was merged.
+- **If it prints `no Completed Velero backup includes`:** the app is not in any
+  backup. Daily backups cover only the namespaces under `daily-backup` in
+  `k8s/system/velero/values.yaml`. The biweekly and monthly backups cover every
+  namespace.
+- **If the restore ends `PartiallyFailed`:** read the reason with
+  `velero restore describe <app>-restore-<date>-<time> --details`.
 
 ## Build a new cluster
 

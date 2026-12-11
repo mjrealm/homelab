@@ -43,6 +43,11 @@ backup-status:
 db-backup:
 	@test -n "$(APP)" || { echo "Usage: make db-backup APP=<app>"; exit 1; }
 	$(PYTHON) scripts/db-backup.py $(APP)
+# Restore one app's namespace and volumes from Velero. Its namespace must be gone first.
+# Usage: make restore-app APP=<app> [BACKUP=<velero backup>] [ARGS="--list|--dry-run|--yes"]
+restore-app:
+	@test -n "$(APP)" || { echo "Usage: make restore-app APP=<app> [BACKUP=<backup>]"; exit 1; }
+	$(PYTHON) scripts/restore-app.py $(APP) $(if $(BACKUP),--backup $(BACKUP)) $(ARGS)
 # Fail when a chart change renames or replaces a volume (Argo CD would delete the old one). Needs helm.
 check-pvcs:
 	$(PYTHON) scripts/check-pvcs.py $(ARGS)
