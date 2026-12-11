@@ -149,7 +149,7 @@ app-template:
           nameOverride: paperless-mcp
           image:
             repository: ghcr.io/barryw/paperlessmcp
-            tag: v0.7.1
+            tag: v0.7.3
           env:
             PAPERLESS_BASE_URL: http://paperless-ngx-paperless:8000
             PAPERLESS_API_TOKEN:
