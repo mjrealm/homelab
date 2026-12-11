@@ -3,9 +3,10 @@
 
 Usage: restore-app.py <app> [--backup <name>] [--list] [--dry-run] [--yes]
 
-Velero skips objects that already exist, so the app's namespace must be gone first:
-remove k8s/<stack>/<app> in a pull request and wait for Argo CD to prune it. This script
-refuses while the namespace exists. It picks the newest Completed backup that includes the
+Velero skips objects that already exist, so the app's volumes and workloads must be gone
+first: remove k8s/<stack>/<app> in a pull request and wait for Argo CD to prune it. Argo CD
+leaves the empty namespace behind, which is fine. This script refuses while the namespace
+still holds PVCs, Deployments or StatefulSets. It picks the newest Completed backup that includes the
 namespace (or the one given with --backup), creates a Velero Restore for that namespace,
 waits for it and prints the volumes. Each volume is made from its Longhorn backup on the NAS.
 
@@ -91,13 +92,16 @@ def main():
     if a.list:
         pick_backup(app, "", list_only=True)
 
-    rc, phase, _ = kubectl("get", "namespace", app, "-o", "jsonpath={.status.phase}")
-    if rc == 0:
+    rc, out, err = kubectl("get", "pvc,deployments,statefulsets", "-n", app, "-o", "name")
+    if rc:
+        fail(f"cannot read namespace '{app}': {err}")
+    if out:
         fail(
-            f"namespace '{app}' still exists ({phase}). Velero skips existing objects, so a restore into it "
-            f"would keep the current, possibly empty, volumes.\n"
+            f"namespace '{app}' still has objects:\n  " + out.replace("\n", "\n  ") + "\n"
+            f"Velero skips objects that already exist, so a restore would keep the current, possibly empty, volumes.\n"
             f"  1. Remove k8s/<stack>/{app} in a pull request and merge it.\n"
-            f"  2. Wait until 'kubectl get ns {app}' says NotFound.\n"
+            f"  2. Wait until 'kubectl get pvc,deployments -n {app}' says 'No resources found'.\n"
+            f"     (Argo CD leaves the empty namespace behind. That is fine.)\n"
             f"  3. Run this command again.")
 
     started, backup = pick_backup(app, a.backup)
