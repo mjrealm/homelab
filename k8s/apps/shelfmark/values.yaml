@@ -85,3 +85,12 @@ app-template:
       path: /volume1/media/books
       globalMounts:
         - path: /books
+    # SABnzbd (servarr) saves the `books` category here. Shelfmark must see the same
+    # container path SABnzbd reports, so both mount it at /media-nfs/downloads/books.
+    sabnzbd-books:
+      enabled: true
+      type: nfs
+      server: 192.168.1.200
+      path: /volume1/media/downloads/books
+      globalMounts:
+        - path: /media-nfs/downloads/books
