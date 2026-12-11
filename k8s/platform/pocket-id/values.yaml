@@ -1,5 +1,12 @@
 ---
 app-template:
+  # v3 runs as 65532 and no longer chowns the data volume (PUID and PGID are gone).
+  # The existing volume is owned by 1000, so keep that user.
+  defaultPodOptions:
+    securityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
   controllers:
     pocket-id:
       strategy: Recreate
@@ -19,8 +26,6 @@ app-template:
                 secretKeyRef:
                   name: pocket-id-secrets
                   key: MAXMIND_LICENSE_KEY
-            PUID: "1000"
-            PGID: "1000"
             DB_PROVIDER: postgres
             # CloudNativePG creates this Secret; `uri` is the full connection string.
             DB_CONNECTION_STRING:
@@ -35,6 +40,8 @@ app-template:
                   key: ENCRYPTION_KEY
             UI_CONFIG_DISABLED: "true"
             ALLOW_USER_SIGNUPS: disabled
+            # v3: sending email has its own switch, and UI_CONFIG_DISABLED=true means it is not carried over.
+            SMTP_ENABLED: "true"
             SMTP_HOST: smtp.gmail.com
             SMTP_PORT: "587"
             SMTP_FROM:
@@ -53,7 +60,6 @@ app-template:
                   name: pocket-id-secrets
                   key: SMTP_PASSWORD
             SMTP_TLS: starttls
-            EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED: "true"
 
   service:
     pocket-id:
@@ -76,6 +82,14 @@ app-template:
         pocket-id:
           pocket-id:
             - path: /app/data
+    # v3 keeps the GeoLite database and default profile pictures here; it needs no backup.
+    cache:
+      enabled: true
+      type: emptyDir
+      advancedMounts:
+        pocket-id:
+          pocket-id:
+            - path: /app/cache
   ingress:
     pocket-id:
       enabled: true
