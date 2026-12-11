@@ -178,15 +178,17 @@ app's name, the same as its namespace and its folder under `k8s/`, for example
 so anything written after the backup is lost. A database that has its own backup is
 restored separately: [Restore an app's database](../recover/04-restore-an-app-database.md).
 
-Velero skips objects that already exist, so the app's namespace must be gone first.
+Velero skips objects that already exist, so the app's volumes and workloads must be gone
+first.
 Do these in order:
 
 1. **Choose the backup.** In Terminal, run `make restore-app APP=<app> ARGS=--list`.
    Expect the Completed backups that include the app, newest first. Skip this to use
    the newest one.
 2. **Remove the app.** Open a pull request that deletes `k8s/<stack>/<app>` and merge
-   it. Argo CD then deletes the namespace and its current volumes. Wait until
-   `kubectl get ns <app>` says `NotFound`.
+   it. Argo CD then deletes the app's workloads and its current volumes. It leaves the
+   empty namespace behind, which is fine. Wait until
+   `kubectl get pvc,deployments -n <app>` says `No resources found`.
 3. **Restore.** Run `make restore-app APP=<app>`, or add `BACKUP=<name>` for an older
    backup. It prints the app, the backup and its age, then asks you to type the app's
    name. Use `ARGS=--dry-run` to see that without changing anything, or `ARGS=--yes` to
@@ -197,8 +199,8 @@ Do these in order:
 5. **Put the app back.** Open a pull request that reverts step 2. Argo CD takes over
    the restored objects.
 
-- **If it prints `namespace '<app>' still exists`:** step 2 is not finished. Wait for
-  the namespace to go, or check that the removal pull request was merged.
+- **If it prints `namespace '<app>' still has objects`:** step 2 is not finished. Wait
+  for them to go, or check that the removal pull request was merged.
 - **If it prints `no Completed Velero backup includes`:** the app is not in any
   backup. Daily backups cover only the namespaces under `daily-backup` in
   `k8s/system/velero/values.yaml`. The biweekly and monthly backups cover every
