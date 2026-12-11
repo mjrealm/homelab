@@ -46,7 +46,6 @@ database backups run in UTC and never move.
 | Outline database | `backup.r2.schedule` in `k8s/apps/outline/values.yaml` | | 02:00 | 02:00 |
 | Mealie database | `backup.r2.schedule` in `k8s/apps/mealie/values.yaml` | | 02:00 | 02:00 |
 | Paperless-ngx database | `backup.r2.schedule` in `k8s/apps/paperless-ngx/values.yaml` | | 02:00 | 02:00 |
-| BookOrbit database (Sundays only) | `backup.r2.schedule` in `k8s/apps/bookorbit/values.yaml` | | 02:00 | 02:00 |
 
 The files are the source of truth. To print the current times and check the rule,
 run this in the Terminal, from the repo root:

@@ -85,8 +85,6 @@
 <rect x="270.0" y="522" width="20.0" height="20" rx="4" fill="#2563eb" fill-opacity="0.9" stroke="#1d4ed8" stroke-width="1.2"/>
 <text x="178" y="566" font-size="12.5" font-weight="400" fill="#334155" text-anchor="end">paperless-ngx (daily)</text>
 <rect x="270.0" y="550" width="20.0" height="20" rx="4" fill="#2563eb" fill-opacity="0.9" stroke="#1d4ed8" stroke-width="1.2"/>
-<text x="178" y="594" font-size="12.5" font-weight="400" fill="#334155" text-anchor="end">bookorbit (weekly)</text>
-<rect x="270.0" y="578" width="20.0" height="20" rx="4" fill="#2563eb" fill-opacity="0.9" stroke="#1d4ed8" stroke-width="1.2"/>
 <rect x="30" y="681" width="22" height="12" rx="3" fill="#ea580c" fill-opacity="0.85" stroke="#c2410c"/>
 <text x="58" y="692" font-size="12" font-weight="400" fill="#475569" text-anchor="start">Velero, winter (PST)</text>
 <rect x="215" y="681" width="22" height="12" rx="3" fill="#ea580c" fill-opacity="0.35" stroke="#c2410c"/>
