@@ -15,7 +15,7 @@ app-template:
         init:
           image:
             repository: opencloudeu/opencloud-rolling
-            tag: 9.2.0
+            tag: 9.3.0
           env:
             IDM_ADMIN_PASSWORD:
               valueFrom:
@@ -31,7 +31,7 @@ app-template:
         main:
           image:
             repository: opencloudeu/opencloud-rolling
-            tag: 9.2.0
+            tag: 9.3.0
           env:
             OC_URL: https://opencloud.mdeleon.dev
             PROXY_HTTP_ADDR: 0.0.0.0:9200
