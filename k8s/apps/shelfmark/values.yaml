@@ -3,6 +3,8 @@ app-template:
   controllers:
     shelfmark:
       strategy: Recreate
+      annotations:
+        secrets.infisical.com/auto-reload: "true"
       containers:
         shelfmark:
           image:
@@ -12,6 +14,15 @@ app-template:
             TZ: America/Los_Angeles
             PUID: "1000"
             PGID: "1000"
+            AUTH_METHOD: oidc
+            OIDC_DISCOVERY_URL: https://pocket.mdeleon.dev/.well-known/openid-configuration
+            OIDC_BUTTON_LABEL: Pocket ID
+            OIDC_ADMIN_GROUP: shelfmark-admins
+            SOCKETIO_ALLOWED_ORIGINS: https://shelfmark.mdeleon.dev
+            SESSION_COOKIE_SECURE: "true"
+          envFrom:
+            - secretRef:
+                name: shelfmark-secrets
           probes:
             liveness:
               enabled: true
