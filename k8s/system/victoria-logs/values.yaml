@@ -34,6 +34,14 @@ victoria-logs-single:
   vector:
     # -- Enable deployment of vector
     enabled: true
+    # One pod per node. One of them grew to 12Gi and starved the node (Longhorn engines
+    # could not start). The others use about 2Gi. A pod above the limit restarts.
+    resources:
+      requests:
+        cpu: 50m
+        memory: 512Mi
+      limits:
+        memory: 3Gi
 
   dashboards:
     # -- Create VictoriaLogs dashboards
