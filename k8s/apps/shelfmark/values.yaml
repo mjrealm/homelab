@@ -85,3 +85,12 @@ app-template:
       path: /volume1/media/books
       globalMounts:
         - path: /books
+    # Same NAS folder and container path as sabnzbd's finished downloads
+    # (k8s/apps/servarr), so no path mapping is needed.
+    downloads-complete:
+      enabled: true
+      type: nfs
+      server: 192.168.1.200
+      path: /volume1/media/downloads/complete
+      globalMounts:
+        - path: /downloads

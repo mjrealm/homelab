@@ -166,10 +166,18 @@ app-template:
       labels:
         velero.io/exclude-from-backup: "true"
       globalMounts:
-        - path: /downloads
-          subPath: complete
         - path: /incomplete-downloads
           subPath: incomplete
+
+    # Finished downloads live on the NAS so apps in other namespaces
+    # (shelfmark) can mount the same folder. A PVC is namespaced.
+    downloads-complete:
+      enabled: true
+      type: nfs
+      server: 192.168.1.200
+      path: /volume1/media/downloads/complete
+      globalMounts:
+        - path: /downloads
 
     media-nfs:
       enabled: true
