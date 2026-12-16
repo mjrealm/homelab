@@ -80,29 +80,39 @@ app-template:
             - /bin/sh
             - "-c"
             - |
-              echo "Applying Hermes configuration settings..."
-              hermes config set gateway.multiplex_profiles true
+              # Skip the slow `hermes config set` calls when this script and its inputs are unchanged
+              STATE=/opt/data/.setup-hash
+              HASH=$( { cat /proc/$$/cmdline; printenv LITELLM_API_KEY LITELLM_DEFAULT_MODEL HINDSIGHT_API_URL; } | sha256sum | cut -d' ' -f1)
+              if [ "$(cat "$STATE" 2>/dev/null)" = "$HASH" ]; then
+                echo "Hermes configuration unchanged, skipping"
+              else
+                echo "Applying Hermes configuration settings..."
+                ( set -e
+                  hermes config set gateway.multiplex_profiles true
 
-              # Web UI served by the gateway
-              hermes config set webapp.enabled true
-              hermes config set webapp.host 0.0.0.0
-              hermes config set webapp.port 9120
-              hermes config set webapp.public_url "https://hermes-mj.mdeleon.dev"
+                  # Web UI served by the gateway
+                  hermes config set webapp.enabled true
+                  hermes config set webapp.host 0.0.0.0
+                  hermes config set webapp.port 9120
+                  hermes config set webapp.public_url "https://hermes-mj.mdeleon.dev"
 
-              # LiteLLM gateway
-              hermes config set providers.litellm.api "http://litellm.litellm.svc:4000/v1"
-              hermes config set providers.litellm.key_env "LITELLM_API_KEY"
-              hermes config set LITELLM_API_KEY "$LITELLM_API_KEY"
-              hermes config set providers.litellm.default_model "$LITELLM_DEFAULT_MODEL"
+                  # LiteLLM gateway
+                  hermes config set providers.litellm.api "http://litellm.litellm.svc:4000/v1"
+                  hermes config set providers.litellm.key_env "LITELLM_API_KEY"
+                  hermes config set LITELLM_API_KEY "$LITELLM_API_KEY"
+                  hermes config set providers.litellm.default_model "$LITELLM_DEFAULT_MODEL"
 
-              # Disable built-in memory
-              hermes config set memory.memory_enabled false
-              hermes config set memory.user_profile_enabled false
+                  # Disable built-in memory
+                  hermes config set memory.memory_enabled false
+                  hermes config set memory.user_profile_enabled false
 
-              # Hindsight memory config
-              [ -d "${HERMES_HOME:-/opt/data}/plugins/hindsight" ] || hermes plugins install hindsight --enable --yes-deps
-              hermes config set memory.provider hindsight
-              hermes config set HINDSIGHT_API_URL "$HINDSIGHT_API_URL"
+                  # Hindsight memory config
+                  [ -d "${HERMES_HOME:-/opt/data}/plugins/hindsight" ] || hermes plugins install hindsight --enable --yes-deps
+                  hermes config set memory.provider hindsight
+                  hermes config set HINDSIGHT_API_URL "$HINDSIGHT_API_URL"
+                )
+                [ $? -eq 0 ] && echo "$HASH" > "$STATE"
+              fi
 
               # Hindsight bank ID template
               mkdir -p /opt/data/hindsight
