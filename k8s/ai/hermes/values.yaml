@@ -124,9 +124,6 @@ app-template:
                 echo "Skipping profile API_SERVER_KEY: FINANCE_API_PROFILE, FINANCE_PROFILE_API_SERVER_KEY or the profile directory is missing"
               fi
 
-              # Bighelp plugin
-              # hermes plugins install promptclickrun/bighelp-plugin --enable
-
   service:
     mj:
       controller: mj
