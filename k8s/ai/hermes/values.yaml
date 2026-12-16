@@ -27,7 +27,6 @@ app-template:
           env: &hermes-env
             TZ: America/Los_Angeles
             PATH: /opt/hermes/bin:/opt/hermes/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-            HERMES_DASHBOARD: "true"
             HINDSIGHT_API_URL: http://hindsight-api.hindsight.svc.cluster.local:8888
             HINDSIGHT_USERNAME: mdeleon
             API_SERVER_ENABLED: "true"
@@ -84,6 +83,12 @@ app-template:
               echo "Applying Hermes configuration settings..."
               hermes config set gateway.multiplex_profiles true
 
+              # Web UI served by the gateway
+              hermes config set webapp.enabled true
+              hermes config set webapp.host 0.0.0.0
+              hermes config set webapp.port 9120
+              hermes config set webapp.public_url "https://hermes-mj.mdeleon.dev"
+
               # LiteLLM gateway
               hermes config set providers.litellm.api "http://litellm.litellm.svc:4000/v1"
               hermes config set providers.litellm.key_env "LITELLM_API_KEY"
@@ -130,8 +135,8 @@ app-template:
       ports:
         http:
           port: 8642
-        dashboard:
-          port: 9119
+        webapp:
+          port: 9120
         mcp:
           port: 8080
 
@@ -169,7 +174,7 @@ app-template:
               pathType: Prefix
               service:
                 identifier: mj
-                port: dashboard
+                port: webapp
       tls:
         - secretName: hermes-mj-tls-cert
           hosts:
