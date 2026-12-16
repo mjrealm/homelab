@@ -95,7 +95,7 @@ app-template:
               hermes config set memory.user_profile_enabled false
 
               # Hindsight memory config
-              hermes plugins install hindsight --enable --yes-deps
+              [ -d "${HERMES_HOME:-/opt/data}/plugins/hindsight" ] || hermes plugins install hindsight --enable --yes-deps
               hermes config set memory.provider hindsight
               hermes config set HINDSIGHT_API_URL "$HINDSIGHT_API_URL"
 
