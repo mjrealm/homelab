@@ -20,7 +20,7 @@ app-template:
           nameOverride: mj
           image:
             repository: nousresearch/hermes-agent
-            tag: "stable"
+            tag: "v1.0.5"
           args:
             - gateway
             - run
@@ -78,10 +78,6 @@ app-template:
 
                     # Bighelp plugin
                     # hermes plugins install promptclickrun/bighelp-plugin --enable
-
-                    # Restart gateway to apply changes
-                    echo "Restarting gateway..."
-                    hermes gateway restart
           env:
             TZ: America/Los_Angeles
             PATH: /opt/hermes/bin:/opt/hermes/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
