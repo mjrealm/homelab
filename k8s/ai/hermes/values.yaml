@@ -26,6 +26,8 @@ app-template:
             - run
           env: &hermes-env
             TZ: America/Los_Angeles
+            # Hermes only prunes cache/scratch and cache/terminal; uv's default cache grew to 3.5G
+            UV_CACHE_DIR: /opt/data/cache/scratch/uv
             PATH: /opt/hermes/bin:/opt/hermes/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
             HINDSIGHT_API_URL: http://hindsight-api.hindsight.svc.cluster.local:8888
             HINDSIGHT_USERNAME: mdeleon
