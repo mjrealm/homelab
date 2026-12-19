@@ -46,7 +46,7 @@ app-template:
         meilisearch:
           image:
             repository: getmeili/meilisearch
-            tag: v1.60.1
+            tag: v1.60.2
           env:
             MEILI_NO_ANALYTICS: "true"
             # Upgrade an older database on startup. Needed once after the Velero restore
