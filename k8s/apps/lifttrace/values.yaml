@@ -11,7 +11,7 @@ app-template:
           image:
             repository: ghcr.io/traceapps/lifttrace
             # Only :latest and :dev are published, so pin the build by digest.
-            tag: latest@sha256:f19b28299b77d5cc81ba96aba54549b4f8b619d3173728c54caf817e982a7968
+            tag: latest@sha256:f885968af67275b5c4904ad56b31285734280f6e90f3559a5095e351ee061931
           env:
             DB_PATH: /data/db/lifttrace.db
             UPLOADS_PATH: /data/uploads
