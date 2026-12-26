@@ -2,7 +2,7 @@
 emqx:
   image:
     repository: emqx/emqx
-    tag: 6.3.3
+    tag: 6.3.4
 
   replicaCount: 1
 
