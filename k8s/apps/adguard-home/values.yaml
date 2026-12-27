@@ -159,7 +159,7 @@ app-template:
           nameOverride: adguard-sync
           image:
             repository: ghcr.io/bakito/adguardhome-sync
-            tag: v0.10.3
+            tag: v0.10.4
           args: [run]
           env:
             CRON: "*/10 * * * *"
