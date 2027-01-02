@@ -9,7 +9,7 @@ app-template:
         shelfmark:
           image:
             repository: ghcr.io/calibrain/shelfmark
-            tag: v1.8.0
+            tag: v1.9.2
           env:
             TZ: America/Los_Angeles
             PUID: "1000"
