@@ -2,7 +2,7 @@
 trek:
   image:
     repository: mauriceboe/trek
-    tag: 5.3.0
+    tag: 5.3.1
   env:
     TZ: America/Los_Angeles
     APP_URL: https://trek.mdeleon.dev
